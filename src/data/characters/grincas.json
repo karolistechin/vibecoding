@@ -8,8 +8,16 @@
   "appearance": {
     "species": "žalias gyvis",
     "height": "aukštas, liesas",
-    "spriteSize": { "width": 48, "height": 72 },
-    "palette": { "main": "#5C9E31", "accent": "#D62828", "eyes": "#FFE14D", "claws": "#E8F4FF" },
+    "spriteSize": {
+      "width": 48,
+      "height": 72
+    },
+    "palette": {
+      "main": "#5C9E31",
+      "accent": "#D62828",
+      "eyes": "#FFE14D",
+      "claws": "#E8F4FF"
+    },
     "features": [
       "raudona Kalėdų kepurė su baltu bumbulu",
       "ilgos rankos ir kojos su aštriais nagais",
@@ -18,7 +26,12 @@
       "palieka ilgus žalius pėdsakus, aplink kuriuos sniegas pajuoduoja"
     ]
   },
-  "personality": ["išdaigininkas", "įsižeidęs", "vienišas", "gudrus"],
+  "personality": [
+    "išdaigininkas",
+    "įsižeidęs",
+    "vienišas",
+    "gudrus"
+  ],
   "story": {
     "signature": "G.",
     "home": "Urvas ant Ledinio kalno",
@@ -28,10 +41,24 @@
   },
   "gameplay": {
     "pranks": [
-      { "day": 1, "id": "snowdrifts", "name": "Klampios pusnys", "effect": "Pusnyse veikėjas juda dvigubai lėčiau." }
+      {
+        "day": 1,
+        "id": "snowdrifts",
+        "name": "Klampios pusnys",
+        "effect": "Pusnyse veikėjas juda dvigubai lėčiau."
+      }
     ]
   },
   "voice": "Šiurkštus, žemas, su kikenimu. Raštelį intro filmuke skaito jis.",
-  "introScenes": [2, 4, 5, 7, 8],
-  "assets": { "sprite": "assets/characters/grincas.png", "portrait": "assets/portraits/grincas.png" }
+  "introScenes": [
+    2,
+    4,
+    5,
+    7,
+    8
+  ],
+  "assets": {
+    "sprite": "assets/characters/grincas.png",
+    "portrait": "assets/portraits/grincas.png"
+  }
 }
