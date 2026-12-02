@@ -1,0 +1,53 @@
+{
+  "id": "ledas",
+  "name": "LEDas",
+  "nameIsFinal": false,
+  "nameOrigin": "LED (šviesos diodas) + „ledas“: šviečianti nosytė ir šiaurės žiema viename žodyje.",
+  "role": "companion",
+  "playable": false,
+  "shortDescription": "Mažas elniukas, kuris dar nemoka skraidyti. Jo nosytė šviečia kaip LED lemputė, o kiekviena surinkta šukė jam suteikia naujų galių.",
+  "appearance": {
+    "species": "elniukas",
+    "height": "maža",
+    "spriteSize": {
+      "width": 36,
+      "height": 32
+    },
+    "palette": {
+      "main": "#A0703C",
+      "accent": "#FFD75E",
+      "belly": "#F2E2C4"
+    },
+    "features": [
+      "maži, dar tik dygstantys rageliai",
+      "per didelės ausys",
+      "nosytė šviečia kaip LED lemputė ir su kiekviena šuke keičia spalvą bei ryškėja",
+      "varpelis ant raudonos juostelės"
+    ]
+  },
+  "personality": [
+    "žaismingas",
+    "ištikimas",
+    "bijo tamsos"
+  ],
+  "story": {
+    "goal": "Išmokti skraidyti, kad galėtų vesti Kalėdų Senelio kinkinį.",
+    "relationToHero": "Seka paskui Bitutę ir jai padeda."
+  },
+  "gameplay": {
+    "followsPlayer": true,
+    "grantsAbilities": [
+      "double-jump",
+      "lantern",
+      "glide"
+    ]
+  },
+  "voice": "Neišsako žodžių: tik prunkštelėjimai ir varpelio skambesys.",
+  "introScenes": [
+    12
+  ],
+  "assets": {
+    "sprite": "assets/characters/ledas.png",
+    "portrait": "assets/portraits/ledas.png"
+  }
+}

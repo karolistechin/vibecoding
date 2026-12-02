@@ -4,6 +4,8 @@ export interface Character {
   name: string;
   /** false, jei vardas dar laikinas. */
   nameIsFinal: boolean;
+  /** Iš kur kilo vardas (neprivaloma). */
+  nameOrigin?: string;
   role: 'hero' | 'companion' | 'mentor' | 'villain' | 'npc-group';
   playable: boolean;
   shortDescription: string;

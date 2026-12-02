@@ -61,7 +61,7 @@ Piktadarys yra **Grinčas**, žalias gyvis su raudona Kalėdų kepure (žr. [per
 - **Tekstas:** *Visi pažvelgė į Kalėdų Senelį. Šis tylėjo ir nusuko akis.*
 
 ### 12 scena. Herojė pasiryžta [PRIELAIDA]
-- **Vaizdas:** Mažiausia elfė Ūla užsimeta kuprinę, užsideda šaliką, šalia jos elniukas Žibutis. Jie stovi ant kalvos ir žiūri į tamsų horizontą, kuriame matosi pirmasis tikslas, užšalęs ežeras.
+- **Vaizdas:** Mažiausia elfė Bitutė užsimeta kuprinę, užsideda šaliką, šalia jos elniukas LEDas. Jie stovi ant kalvos ir žiūri į tamsų horizontą, kuriame matosi pirmasis tikslas, užšalęs ežeras.
 - **Judesys:** Kamera pakyla, pasirodo žaidimo pavadinimas.
 - **Tekstas:** *Iki Kūčių vidurnakčio liko mažiau nei dvi paros. Ir kažkas turėjo išeiti ten, kur niekas nedrįsta eiti.*
 - **Ekrane:** žaidimo pavadinimas [PRIELAIDA, pvz., „Dvylika šukių“] ir užrašas „Spausk, kad pradėtum“.

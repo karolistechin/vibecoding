@@ -4,8 +4,8 @@ Kiekvienas personažas aprašytas atskirame JSON faile aplanke `src/data/charact
 
 | Failas | Personažas | Vaidmuo | Intro scenos |
 |---|---|---|---|
-| `ula.json` | **Ūla**, jauniausia elfė (vardas laikinas) | Žaidžiama herojė | 12 |
-| `zibutis.json` | **Žibutis**, elniukas, dar nemokantis skraidyti (vardas laikinas) | Kompanionas, suteikia galių | 12 |
+| `bitute.json` | **Bitutė**, jauniausia elfė inžinierė („bitas“ + „bitutė“, vardas laikinas) | Žaidžiama herojė | 12 |
+| `ledas.json` | **LEDas**, elniukas su šviečiančia LED nosyte („LED“ + „ledas“, vardas laikinas) | Kompanionas, suteikia galių | 12 |
 | `kaledu-senelis.json` | **Kalėdų Senelis** | Mentorius su paslaptimi | 1, 11 |
 | `grincas.json` | **Grinčas**, žalias gyvis su raudona Kalėdų kepure | Piktadarys, kasdienių išdaigų autorius | 2, 4, 5, 7, 8 |
 | `elfai.json` | **Dirbtuvių elfai** | Užduočių davėjai | 4, 5, 6, 9, 10, 11 |

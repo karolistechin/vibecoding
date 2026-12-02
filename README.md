@@ -15,4 +15,21 @@ npm test         # mechanikų testai
 npm run build    # paruošia dist/ aplanką talpinimui
 ```
 
-Valdymas: ← → arba A D bėgti, ↑ / W / tarpas šokti.
+
+
+## Kaip žaisti
+
+Tu esi elfė inžinierė **Bitutė**. Grinčas užpūtė kelrodę žvaigždę ir išslapstė 12 jos šukių. Bėk per lygį, šokinėk per kliūtis ir pasiek auksinę šukę lygio gale.
+
+| Veiksmas | Klavišai |
+|---|---|
+| Bėgti | ← → arba A D |
+| Šokti | ↑, W arba tarpas |
+
+## Grinčo trukdžiai
+
+| Diena | Trukdis | Kaip veikia žaidime |
+|---|---|---|
+| 1 | Klampios pusnys | Pusnyse (pažymėtos ❄) veikėja juda dvigubai lėčiau. |
+
+Išsamiau: [docs/isdaigos.md](docs/isdaigos.md).
