@@ -2,7 +2,7 @@
 
 Filmuko trukmė: apie **1,5–2 minutės**, 12 scenų. Kiekviena scena yra vienas paveikslėlis su lėtu judesiu (priartinimas, slinkimas) ir pasakotojo tekstu. Tekstas gali būti rodomas ekrane, įgarsintas arba abu.
 
-Piktadario vardas čia **Gūdys** (žr. plano 2 skyrių dėl Grinčo). Vizualus stilius [PRIELAIDA]: šiltas, pasakiškas, kaip piešta akvarele knygos iliustracija; tamsiai mėlyna naktis, šiltai geltona šviesa dirbtuvėse.
+Piktadarys yra **Grinčas**, žalias gyvis su raudona Kalėdų kepure (žr. [personazai.md](personazai.md)). Vizualus stilius [PRIELAIDA]: šiltas, pasakiškas, kaip piešta akvarele knygos iliustracija; tamsiai mėlyna naktis, šiltai geltona šviesa dirbtuvėse.
 
 ---
 
@@ -42,14 +42,14 @@ Piktadario vardas čia **Gūdys** (žr. plano 2 skyrių dėl Grinčo). Vizualus 
   *– G.“*
 
 ### 8 scena. Ledinis kalnas
-- **Vaizdas:** Tolumoje, už slėnio, aštrus Ledinio kalno siluetas. Pačiame viršuje tamsi olos anga, iš kurios rūksta šaltas garas. Olos šešėlyje vos matosi dvi švytinčios akys.
+- **Vaizdas:** Tolumoje, už slėnio, aštrus Ledinio kalno siluetas. Pačiame viršuje tamsi olos anga, iš kurios rūksta šaltas garas. Olos šešėlyje vos matosi dvi švytinčios geltonos akys ir raudonos kepurės bumbulas.
 - **Judesys:** Lėtas priartinimas prie olos.
-- **Tekstas:** *Visi žinojo, kas tai parašė. Gūdys daugybę metų tūnojo savo urve ant Ledinio kalno ir niekada nesirodydavo. Tačiau šiemet jis nuo kalno nusileido.*
+- **Tekstas:** *Visi žinojo, kas tai parašė. Grinčas daugybę metų tūnojo savo urve ant Ledinio kalno ir niekada nesirodydavo. Tačiau šiemet jis nuo kalno nusileido.*
 
 ### 9 scena. Žemėlapis
 - **Vaizdas:** Išskleistas senas žemėlapis ant stalo, aplink jį elfų rankos ir žibintai. Žemėlapyje nupiešti keturi regionai ir 12 mažų žvaigždučių ženklų.
 - **Judesys:** Kamera pereina per regionus, kiekvienas trumpai „atgyja“ (ežero ledas sublizga, eglės sujuda, tiltas suskilinėja, ola sutamsėja).
-- **Tekstas:** *Kai elfai pažvelgė į žemėlapį, jiems užėmė kvapą: šukės buvo išbarstytos po užšalusius ežerus, užburtą eglių mišką, griūvančius ledo tiltus ir net paties Gūdžio olą.*
+- **Tekstas:** *Kai elfai pažvelgė į žemėlapį, jiems užėmė kvapą: šukės buvo išbarstytos po užšalusius ežerus, užburtą eglių mišką, griūvančius ledo tiltus ir net paties Grinčo olą.*
 
 ### 10 scena. Paslėptas prierašas
 - **Vaizdas:** Raštelio kampas iš labai arti, laikomas prieš žibinto šviesą. Šviesoje išryškėja blyškūs žodžiai.

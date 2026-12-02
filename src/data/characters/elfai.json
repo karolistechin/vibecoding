@@ -1,0 +1,26 @@
+{
+  "id": "elfai",
+  "name": "Dirbtuvių elfai",
+  "nameIsFinal": true,
+  "role": "npc-group",
+  "playable": false,
+  "shortDescription": "Kalėdų Senelio dirbtuvių darbininkai. Jie rado pėdsakus ir raštelį, o žaidime duoda patarimų ir užduočių.",
+  "appearance": {
+    "species": "elfai",
+    "height": "maži",
+    "spriteSize": { "width": 32, "height": 44 },
+    "palette": { "main": "#2F9E44", "accent": "#D62828", "skin": "#FFD8B0" },
+    "features": [
+      "skirtingų spalvų kepurės (raudona, žalia, mėlyna)",
+      "darbo prijuostės su įrankiais",
+      "žibintai rankose (intro filmuke)"
+    ]
+  },
+  "personality": ["išsigandę", "darbštūs", "šnekūs"],
+  "story": {
+    "roleInStory": "Randa pėdsakus, raštelį ir žemėlapį. Žaidime jie yra užduočių davėjai ir patikros taškų sargai."
+  },
+  "voice": "Pakaitomis kalba keli balsai, greitai ir susirūpinę.",
+  "introScenes": [4, 5, 6, 9, 10, 11],
+  "assets": { "sprite": "assets/characters/elfai.png", "portrait": "assets/portraits/elfai.png" }
+}

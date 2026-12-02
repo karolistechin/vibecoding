@@ -1,0 +1,39 @@
+{
+  "id": "ula",
+  "name": "Ūla",
+  "nameIsFinal": false,
+  "role": "hero",
+  "playable": true,
+  "shortDescription": "Jauniausia Kalėdų Senelio dirbtuvių elfė, vienintelė išdrįsusi eiti ten, kur niekas nedrįsta.",
+  "appearance": {
+    "species": "elfė",
+    "height": "maža",
+    "spriteSize": { "width": 32, "height": 44 },
+    "palette": { "main": "#2F9E44", "accent": "#D62828", "skin": "#FFD8B0", "boots": "#7A4B26" },
+    "features": [
+      "raudona smaili kepurė su baltu bumbulu",
+      "žalia striukė",
+      "ilgas dryžuotas šalikas, plazdantis bėgant",
+      "maža kuprinė šukėms nešti",
+      "smailios ausys, strazdanos"
+    ]
+  },
+  "personality": ["drąsi", "smalsi", "šiek tiek nerangi", "niekada nepasiduoda"],
+  "story": {
+    "goal": "Iki Kūčių vidurnakčio surinkti 12 kelrodės žvaigždės šukių.",
+    "secretQuestion": "Ką Kalėdų Senelis padarė prieš 50 metų?"
+  },
+  "gameplay": {
+    "runSpeed": 260,
+    "jumpSpeed": 620,
+    "abilities": ["bėgimas", "šuolis"],
+    "unlockableAbilities": [
+      { "id": "double-jump", "name": "Dvigubas šuolis", "unlockedAfterWorld": 1, "givenBy": "zibutis" },
+      { "id": "lantern", "name": "Šviesos žibintas", "unlockedAfterWorld": 2, "givenBy": "zibutis" },
+      { "id": "glide", "name": "Sklendimas", "unlockedAfterWorld": 3, "givenBy": "zibutis" }
+    ]
+  },
+  "voice": "Linksmas, greitas, kartais užsikertantis iš susijaudinimo.",
+  "introScenes": [12],
+  "assets": { "sprite": "assets/characters/ula.png", "portrait": "assets/portraits/ula.png" }
+}

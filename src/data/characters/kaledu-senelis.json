@@ -1,0 +1,29 @@
+{
+  "id": "kaledu-senelis",
+  "name": "Kalėdų Senelis",
+  "nameIsFinal": true,
+  "role": "mentor",
+  "playable": false,
+  "shortDescription": "Dirbtuvių šeimininkas, kuris saugo seną paslaptį ir tyli, kai klausiama apie tai, kas nutiko prieš 50 metų.",
+  "appearance": {
+    "species": "žmogus",
+    "height": "aukštas",
+    "spriteSize": { "width": 48, "height": 64 },
+    "palette": { "main": "#C92A2A", "accent": "#FFFFFF", "belt": "#2B2B2B", "buckle": "#FFD75E" },
+    "features": [
+      "ilga balta barzda",
+      "raudonas kailinis su baltais apvadais",
+      "akiniai ant nosies galo",
+      "pavargęs, liūdnas žvilgsnis",
+      "rankoje seniai sulankstytas vokas"
+    ]
+  },
+  "personality": ["geras", "išmintingas", "kaltės slegiamas", "tylus"],
+  "story": {
+    "secret": "Kažkas, ką jis padarė prieš 50 metų ir kas susiję su Grinču.",
+    "arc": "Paaiškės žaidimo eigoje."
+  },
+  "voice": "Žemas, šiltas, lėtas. Intro filmuke nepasako nė žodžio.",
+  "introScenes": [1, 11],
+  "assets": { "sprite": "assets/characters/kaledu-senelis.png", "portrait": "assets/portraits/kaledu-senelis.png" }
+}

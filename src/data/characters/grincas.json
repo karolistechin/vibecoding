@@ -1,0 +1,37 @@
+{
+  "id": "grincas",
+  "name": "Grinčas",
+  "nameIsFinal": true,
+  "role": "villain",
+  "playable": false,
+  "shortDescription": "Žalias gyvis su raudona Kalėdų kepure, daug metų tūnojęs urve ant Ledinio kalno. Užpūtė kelrodę žvaigždę ir išslapstė jos šukes.",
+  "appearance": {
+    "species": "žalias gyvis",
+    "height": "aukštas, liesas",
+    "spriteSize": { "width": 48, "height": 72 },
+    "palette": { "main": "#5C9E31", "accent": "#D62828", "eyes": "#FFE14D", "claws": "#E8F4FF" },
+    "features": [
+      "raudona Kalėdų kepurė su baltu bumbulu",
+      "ilgos rankos ir kojos su aštriais nagais",
+      "geltonos, tamsoje švytinčios akys",
+      "kreiva šypsena",
+      "palieka ilgus žalius pėdsakus, aplink kuriuos sniegas pajuoduoja"
+    ]
+  },
+  "personality": ["išdaigininkas", "įsižeidęs", "vienišas", "gudrus"],
+  "story": {
+    "signature": "G.",
+    "home": "Urvas ant Ledinio kalno",
+    "note": "Jūsų žvaigždė sudaužyta į dvylika šukių. Paslėpiau jas ten, kur niekas nedrįs eiti. Jei iki Kūčių vidurnakčio surinksite visas šukes, galbūt Kalėdos įvyks. Jei ne, šiais metais pasaulis jų neturės.",
+    "hiddenNote": "Paklauskit Kalėdų Senelio, ką jis padarė prieš 50 metų.",
+    "motive": "Paaiškės žaidimo eigoje."
+  },
+  "gameplay": {
+    "pranks": [
+      { "day": 1, "id": "snowdrifts", "name": "Klampios pusnys", "effect": "Pusnyse veikėjas juda dvigubai lėčiau." }
+    ]
+  },
+  "voice": "Šiurkštus, žemas, su kikenimu. Raštelį intro filmuke skaito jis.",
+  "introScenes": [2, 4, 5, 7, 8],
+  "assets": { "sprite": "assets/characters/grincas.png", "portrait": "assets/portraits/grincas.png" }
+}
