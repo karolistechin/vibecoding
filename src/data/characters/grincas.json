@@ -60,5 +60,9 @@
   "assets": {
     "sprite": "assets/characters/grincas.png",
     "portrait": "assets/portraits/grincas.png"
+  },
+  "imagePrompt": {
+    "en": "A tall, thin, mischievous mountain creature with smooth moss-green skin and frosty patches, very long arms and legs, sharp icicle-like claws, glowing yellow eyes, a crooked sly grin, wearing a worn red Christmas hat with a white pom-pom, leaving long green footprints in the snow with darkened snow around them, standing at the dark entrance of an icy cave, more playful-spooky than scary. Children's storybook illustration, soft watercolor and gouache, warm cozy Christmas mood, deep navy night sky, gentle snowfall, full body character on plain snowy background, original character design, family friendly.",
+    "note": "Paveikslėlių generatoriams. Vardų nenaudojame, nes generatoriai blokuoja žinomų personažų vardus."
   }
 }

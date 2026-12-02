@@ -49,5 +49,9 @@
   "assets": {
     "sprite": "assets/characters/ledas.png",
     "portrait": "assets/portraits/ledas.png"
+  },
+  "imagePrompt": {
+    "en": "A tiny baby reindeer that cannot fly yet, oversized ears, small budding antlers, light brown fur with cream belly, a bright glowing nose that shines like an LED light, little bell on a red ribbon, playful and loyal look. Children's storybook illustration, soft watercolor and gouache, warm cozy Christmas mood, deep navy night sky, gentle snowfall, full body character on plain snowy background, original character design, family friendly.",
+    "note": "Paveikslėlių generatoriams. Vardų nenaudojame, nes generatoriai blokuoja žinomų personažų vardus."
   }
 }

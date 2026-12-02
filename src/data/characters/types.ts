@@ -23,6 +23,8 @@ export interface Character {
   voice: string;
   /** Intro filmuko scenų numeriai (docs/intro-storyboard.md), kuriose personažas pasirodo. */
   introScenes: number[];
+  /** Aprašymas paveikslėlių generatoriui (anglų k., be personažų vardų). */
+  imagePrompt: { en: string; note: string };
   /** Būsimų paveikslėlių vietos (kol kas failų nėra). */
   assets: { sprite: string; portrait: string };
 }

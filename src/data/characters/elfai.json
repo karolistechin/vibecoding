@@ -8,19 +8,44 @@
   "appearance": {
     "species": "elfai",
     "height": "maži",
-    "spriteSize": { "width": 32, "height": 44 },
-    "palette": { "main": "#2F9E44", "accent": "#D62828", "skin": "#FFD8B0" },
+    "spriteSize": {
+      "width": 32,
+      "height": 44
+    },
+    "palette": {
+      "main": "#2F9E44",
+      "accent": "#D62828",
+      "skin": "#FFD8B0"
+    },
     "features": [
       "skirtingų spalvų kepurės (raudona, žalia, mėlyna)",
       "darbo prijuostės su įrankiais",
       "žibintai rankose (intro filmuke)"
     ]
   },
-  "personality": ["išsigandę", "darbštūs", "šnekūs"],
+  "personality": [
+    "išsigandę",
+    "darbštūs",
+    "šnekūs"
+  ],
   "story": {
     "roleInStory": "Randa pėdsakus, raštelį ir žemėlapį. Žaidime jie yra užduočių davėjai ir patikros taškų sargai."
   },
   "voice": "Pakaitomis kalba keli balsai, greitai ir susirūpinę.",
-  "introScenes": [4, 5, 6, 9, 10, 11],
-  "assets": { "sprite": "assets/characters/elfai.png", "portrait": "assets/portraits/elfai.png" }
+  "introScenes": [
+    4,
+    5,
+    6,
+    9,
+    10,
+    11
+  ],
+  "assets": {
+    "sprite": "assets/characters/elfai.png",
+    "portrait": "assets/portraits/elfai.png"
+  },
+  "imagePrompt": {
+    "en": "A group of three small Christmas workshop elves with hats in red, green and blue, work aprons full of tools, holding lanterns, looking worried at footprints in the snow. Children's storybook illustration, soft watercolor and gouache, warm cozy Christmas mood, deep navy night sky, gentle snowfall, full body character on plain snowy background, original character design, family friendly.",
+    "note": "Paveikslėlių generatoriams. Vardų nenaudojame, nes generatoriai blokuoja žinomų personažų vardus."
+  }
 }

@@ -44,5 +44,9 @@
   "assets": {
     "sprite": "assets/characters/kaledu-senelis.png",
     "portrait": "assets/portraits/kaledu-senelis.png"
+  },
+  "imagePrompt": {
+    "en": "A tall kind old man with a long white beard, red coat with white fur trim, black belt with gold buckle, small glasses on the tip of his nose, tired and sad gaze, holding an old folded envelope, standing by a frosty window. Children's storybook illustration, soft watercolor and gouache, warm cozy Christmas mood, deep navy night sky, gentle snowfall, full body character on plain snowy background, original character design, family friendly.",
+    "note": "Paveikslėlių generatoriams. Vardų nenaudojame, nes generatoriai blokuoja žinomų personažų vardus."
   }
 }

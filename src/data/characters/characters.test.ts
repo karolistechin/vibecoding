@@ -12,6 +12,10 @@ describe('personažų JSON failai', () => {
     expect(characters.filter((c) => c.role === 'villain')).toHaveLength(1);
   });
 
+  it('paveikslėlių aprašymuose nėra žinomų personažų vardų', () => {
+    for (const c of characters) expect(c.imagePrompt.en).not.toMatch(/grinch|grinč|seuss/i);
+  });
+
   it('naudoja tik leistinus vaidmenis', () => {
     const roles = ['hero', 'companion', 'mentor', 'villain', 'npc-group'];
     for (const c of characters) expect(roles).toContain(c.role);

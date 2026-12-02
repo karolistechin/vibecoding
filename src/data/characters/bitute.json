@@ -73,5 +73,9 @@
   "assets": {
     "sprite": "assets/characters/bitute.png",
     "portrait": "assets/portraits/bitute.png"
+  },
+  "imagePrompt": {
+    "en": "A small young elf girl engineer, red pointed hat with white pom-pom, green jacket with tool pockets, safety goggles with tiny LED lights pushed up on her forehead, long striped scarf, small backpack with wires and a screwdriver sticking out, pointy ears, freckles, brave curious smile. Children's storybook illustration, soft watercolor and gouache, warm cozy Christmas mood, deep navy night sky, gentle snowfall, full body character on plain snowy background, original character design, family friendly.",
+    "note": "Paveikslėlių generatoriams. Vardų nenaudojame, nes generatoriai blokuoja žinomų personažų vardus."
   }
 }
