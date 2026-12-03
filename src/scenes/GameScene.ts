@@ -1,9 +1,20 @@
 import Phaser from 'phaser';
 import { level1, type LevelData } from '../levels/level1';
 import { speedMultiplierAt } from '../mechanics/snowdrift';
+import {
+  createIcicle,
+  findLandingY,
+  hitsPlayer,
+  respawnX,
+  updateIcicle,
+  type Icicle,
+  type Rect,
+} from '../mechanics/icicle';
 
 const RUN_SPEED = 260;
 const JUMP_SPEED = 620;
+/** Kiek laiko po pataikymo veikėjas nepažeidžiamas. */
+const INVULNERABLE_MS = 1200;
 
 export class GameScene extends Phaser.Scene {
   private level: LevelData = level1;
@@ -12,6 +23,14 @@ export class GameScene extends Phaser.Scene {
   private keys!: Record<'A' | 'D' | 'W' | 'SPACE', Phaser.Input.Keyboard.Key>;
   private statusText!: Phaser.GameObjects.Text;
   private shardCollected = false;
+  private iciclesSprites: Phaser.GameObjects.Image[] = [];
+  private messageUntil = 0;
+  private invulnerableUntil = 0;
+
+  /** Varveklių būsenos. Naudojama ir naršyklės testuose. */
+  icicles: Icicle[] = [];
+  /** Kiek kartų veikėją pataikė varveklis. */
+  hits = 0;
 
   /** Dabartinis greičio daugiklis (1 arba 0.5 pusnyje). Naudojama ir testuose. */
   speedMultiplier = 1;
@@ -51,13 +70,16 @@ export class GameScene extends Phaser.Scene {
     this.physics.add.collider(this.player, solids);
     this.physics.add.overlap(this.player, shard, () => this.collectShard(shard));
 
+    this.createIcicles();
+    this.drawCheckpoints();
+
     // Pusnys piešiamos virš elfo, kad atrodytų, jog jis į jas įklimpsta.
     for (const d of this.level.snowdrifts) this.drawSnowdrift(d);
 
     this.cameras.main.startFollow(this.player, true, 0.1, 0.1);
 
     this.add
-      .text(16, 14, `${this.level.name}   ← → / A D: bėgti   ↑ / W / tarpas: šokti`, {
+      .text(16, 14, `${this.level.name}   ← → / A D: bėgti   ↑ / W / tarpas: šokti   Saugokis varveklių!`, {
         fontFamily: 'sans-serif',
         fontSize: '16px',
         color: '#ffffff',
@@ -95,8 +117,87 @@ export class GameScene extends Phaser.Scene {
     // Šuolis pusnyje nesulėtinamas, kad iš jos visada būtų galima išlipti.
     if (jump && body.blocked.down) body.setVelocityY(-JUMP_SPEED);
 
-    if (!this.shardCollected) {
-      this.statusText.setText(this.speedMultiplier < 1 ? '❄ Klampi pusnis! Greitis ×0.5' : '');
+    this.updateIcicles(this.game.loop.delta);
+
+    if (!this.shardCollected && this.time.now > this.messageUntil) {
+      const shaking = this.icicles.some((ic) => ic.state === 'shaking');
+      const lines = [];
+      if (this.speedMultiplier < 1) lines.push('❄ Klampi pusnis! Greitis ×0.5');
+      if (shaking) lines.push('⚠ Varveklis dreba!');
+      this.statusText.setColor('#bfe3ff').setText(lines.join('   '));
+    }
+  }
+
+  private createIcicles(): void {
+    const g = this.add.graphics().setDepth(2);
+    for (const r of this.level.rocks) {
+      // Uolos atbraila: netaisyklingas tamsus akmuo su sniego kepure.
+      g.fillStyle(0x3b4a6b, 1);
+      g.fillRoundedRect(r.x, r.y, r.width, r.height, 14);
+      g.fillStyle(0x2c3856, 1);
+      g.fillTriangle(r.x + 10, r.y + r.height, r.x + r.width * 0.4, r.y + r.height, r.x + r.width * 0.25, r.y + r.height + 12);
+      g.fillStyle(0xeaf4ff, 1);
+      g.fillRoundedRect(r.x - 4, r.y - 6, r.width + 8, 14, 7);
+    }
+    this.icicles = this.level.icicles.map((cfg) => createIcicle(cfg, findLandingY(cfg, this.level.platforms, this.level.groundY)));
+    this.iciclesSprites = this.icicles.map((ic) =>
+      this.add.image(ic.x, ic.y, 'icicle').setOrigin(0.5, 0).setDisplaySize(16, ic.length).setDepth(3),
+    );
+  }
+
+  private updateIcicles(deltaMs: number): void {
+    const body = this.player.body;
+    const playerRect: Rect = { x: body.x, y: body.y, width: body.width, height: body.height };
+    this.icicles = this.icicles.map((ic, i) => {
+      const next = updateIcicle(ic, deltaMs, playerRect);
+      const sprite = this.iciclesSprites[i];
+      if (ic.state !== 'broken' && next.state === 'broken') this.shatter(next.x, next.landingY);
+      if (ic.state === 'broken' && next.state === 'idle') {
+        sprite.setAlpha(0);
+        this.tweens.add({ targets: sprite, alpha: 1, duration: 600 });
+      }
+      const shake = next.state === 'shaking' ? Math.sin(next.timer * 0.08) * 3 : 0;
+      sprite.setPosition(next.x + shake, next.y + next.dropY).setVisible(next.state !== 'broken');
+      return next;
+    });
+
+    if (this.time.now < this.invulnerableUntil) return;
+    if (this.icicles.some((ic) => hitsPlayer(ic, playerRect))) this.hitByIcicle();
+  }
+
+  private hitByIcicle(): void {
+    this.hits++;
+    this.invulnerableUntil = this.time.now + INVULNERABLE_MS;
+    const x = respawnX(this.level.checkpoints, this.player.x);
+    this.player.setPosition(x, this.level.groundY - 40);
+    this.player.body.setVelocity(0, 0);
+    this.cameras.main.shake(200, 0.008);
+    this.tweens.add({ targets: this.player, alpha: 0.3, yoyo: true, repeat: 5, duration: 100, onComplete: () => this.player.setAlpha(1) });
+    this.statusText.setColor('#ff8787').setText('Au! Pataikė varveklis. Grįžti prie žibinto.');
+    this.messageUntil = this.time.now + 1800;
+  }
+
+  private shatter(x: number, y: number): void {
+    const burst = this.add.particles(x, y, 'iceBit', {
+      speed: { min: 80, max: 220 },
+      angle: { min: 200, max: 340 },
+      gravityY: 900,
+      lifespan: 600,
+      scale: { start: 1, end: 0.3 },
+      alpha: { start: 1, end: 0 },
+      emitting: false,
+    }).setDepth(6);
+    burst.explode(12);
+    this.time.delayedCall(800, () => burst.destroy());
+  }
+
+  private drawCheckpoints(): void {
+    const g = this.add.graphics().setDepth(1);
+    for (const x of this.level.checkpoints) {
+      const top = this.level.groundY - 70;
+      g.fillStyle(0x4a3b2a, 1).fillRect(x - 3, top, 6, 70);
+      g.fillStyle(0xffd75e, 0.25).fillCircle(x, top - 6, 18);
+      g.fillStyle(0xffd75e, 1).fillRoundedRect(x - 8, top - 16, 16, 18, 4);
     }
   }
 
@@ -180,6 +281,16 @@ export class GameScene extends Phaser.Scene {
 
     g.fillStyle(0xffffff).fillCircle(3, 3, 3);
     g.generateTexture('flake', 6, 6);
+    g.clear();
+
+    // Varveklis: šviesiai mėlynas smailus trikampis su blizgesiu.
+    g.fillStyle(0xcfe8ff).fillTriangle(0, 0, 16, 0, 8, 60);
+    g.fillStyle(0xffffff, 0.8).fillTriangle(3, 0, 7, 0, 7, 40);
+    g.generateTexture('icicle', 16, 60);
+    g.clear();
+
+    g.fillStyle(0xdff1ff).fillRect(0, 0, 4, 4);
+    g.generateTexture('iceBit', 4, 4);
     g.destroy();
   }
 }

@@ -18,7 +18,7 @@ npm run build    # paruošia dist/ aplanką talpinimui
 
 ## Kaip žaisti
 
-Tu esi elfė inžinierė **Bitutė**. Grinčas užpūtė kelrodę žvaigždę ir išslapstė 12 jos šukių. Bėk per lygį, šokinėk per kliūtis ir pasiek auksinę šukę lygio gale.
+Tu esi elfė inžinierė **Bitutė**. Grinčas užpūtė kelrodę žvaigždę ir išslapstė 12 jos šukių. Bėk per lygį, šokinėk per kliūtis ir pasiek auksinę šukę lygio gale. Pusnys sulėtina, o virš galvos kabantys varvekliai nukrenta. Patarimas: po varvekliais nestovėk! Žibintai lygyje yra patikros taškai.
 
 | Veiksmas | Klavišai |
 |---|---|
@@ -30,5 +30,6 @@ Tu esi elfė inžinierė **Bitutė**. Grinčas užpūtė kelrodę žvaigždę ir
 | Diena | Trukdis | Kaip veikia žaidime |
 |---|---|---|
 | 1 | Klampios pusnys | Pusnyse (pažymėtos ❄) veikėja juda dvigubai lėčiau. |
+| 2 | Varvekliai | Kai veikėja priartėja, varveklis po uola sudreba ir po sekundės nukrenta. Pataikęs grąžina ją prie paskutinio žibinto. Sudužęs varveklis po kelių sekundžių atauga. |
 
 Išsamiau: [docs/isdaigos.md](docs/isdaigos.md).

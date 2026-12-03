@@ -46,6 +46,12 @@
         "id": "snowdrifts",
         "name": "Klampios pusnys",
         "effect": "Pusnyse veikėjas juda dvigubai lėčiau."
+      },
+      {
+        "day": 2,
+        "id": "icicles",
+        "name": "Varvekliai",
+        "effect": "Veikėjui priartėjus varveklis sudreba ir po sekundės nukrenta."
       }
     ]
   },
