@@ -10,11 +10,28 @@ import {
   type Icicle,
   type Rect,
 } from '../mechanics/icicle';
+import {
+  DARK_TOTAL_MS,
+  THROW_INTERVAL_MS,
+  aimPoint,
+  createCoal,
+  darknessAlpha,
+  pickPerch,
+  restartDarkness,
+  smokeReaches,
+  updateCoal,
+  type Coal,
+  type Point,
+} from '../mechanics/coal';
 
 const RUN_SPEED = 260;
 const JUMP_SPEED = 620;
 /** Kiek laiko po pataikymo veikėjas nepažeidžiamas. */
 const INVULNERABLE_MS = 1200;
+/** Pirmą anglį Grinčas meta tik po šio laiko, kad žaidėjas spėtų apsiprasti. */
+const FIRST_THROW_MS = 2500;
+/** Bitutės galvos žibintuvėlio šviesos spindulys tamsoje. */
+const LAMP_RADIUS = 90;
 
 export class GameScene extends Phaser.Scene {
   private level: LevelData = level1;
@@ -26,6 +43,20 @@ export class GameScene extends Phaser.Scene {
   private iciclesSprites: Phaser.GameObjects.Image[] = [];
   private messageUntil = 0;
   private invulnerableUntil = 0;
+  private grinch!: Phaser.GameObjects.Image;
+  private grinchPerch: Point | null = null;
+  private throwTimer = THROW_INTERVAL_MS - FIRST_THROW_MS;
+  private coalSprites: Phaser.GameObjects.Image[] = [];
+  private darkRT!: Phaser.GameObjects.RenderTexture;
+
+  /** Skrendančios anglys. Naudojama ir naršyklės testuose. */
+  coals: Coal[] = [];
+  /** Kiek laiko (ms) praėjo nuo paskutinių dūmų; tamsu, kol < DARK_TOTAL_MS. */
+  darkElapsed = DARK_TOTAL_MS;
+  /** Dabartinis ekrano tamsumas (0..1). Naudojama ir testuose. */
+  darkness = 0;
+  /** Kiek anglių jau sudužo. */
+  coalsShattered = 0;
 
   /** Varveklių būsenos. Naudojama ir naršyklės testuose. */
   icicles: Icicle[] = [];
@@ -76,18 +107,25 @@ export class GameScene extends Phaser.Scene {
     // Pusnys piešiamos virš elfo, kad atrodytų, jog jis į jas įklimpsta.
     for (const d of this.level.snowdrifts) this.drawSnowdrift(d);
 
+    this.createGrinch();
+    this.createDarkness();
+
     this.cameras.main.startFollow(this.player, true, 0.1, 0.1);
 
     this.add
-      .text(16, 14, `${this.level.name}   ← → / A D: bėgti   ↑ / W / tarpas: šokti   Saugokis varveklių!`, {
+      .text(16, 14, `${this.level.name}   ← → / A D: bėgti   ↑ / W / tarpas: šokti   Saugokis varveklių ir anglių!`, {
         fontFamily: 'sans-serif',
         fontSize: '16px',
         color: '#ffffff',
+        stroke: '#0b1630',
+        strokeThickness: 4,
       })
-      .setScrollFactor(0);
+      .setScrollFactor(0)
+      .setDepth(30);
     this.statusText = this.add
-      .text(16, 40, '', { fontFamily: 'sans-serif', fontSize: '18px', color: '#bfe3ff', fontStyle: 'bold' })
-      .setScrollFactor(0);
+      .text(16, 40, '', { fontFamily: 'sans-serif', fontSize: '18px', color: '#bfe3ff', fontStyle: 'bold', stroke: '#0b1630', strokeThickness: 4 })
+      .setScrollFactor(0)
+      .setDepth(30);
 
     this.cursors = this.input.keyboard!.createCursorKeys();
     this.keys = this.input.keyboard!.addKeys('A,D,W,SPACE') as typeof this.keys;
@@ -118,12 +156,15 @@ export class GameScene extends Phaser.Scene {
     if (jump && body.blocked.down) body.setVelocityY(-JUMP_SPEED);
 
     this.updateIcicles(this.game.loop.delta);
+    this.updateCoalRain(this.game.loop.delta);
 
     if (!this.shardCollected && this.time.now > this.messageUntil) {
       const shaking = this.icicles.some((ic) => ic.state === 'shaking');
       const lines = [];
       if (this.speedMultiplier < 1) lines.push('❄ Klampi pusnis! Greitis ×0.5');
       if (shaking) lines.push('⚠ Varveklis dreba!');
+      if (this.darkness > 0) lines.push('💨 Juodi dūmai! Nieko nesimato...');
+      else if (this.coals.length) lines.push('⚫ Grinčas mėto anglis!');
       this.statusText.setColor('#bfe3ff').setText(lines.join('   '));
     }
   }
@@ -163,6 +204,121 @@ export class GameScene extends Phaser.Scene {
 
     if (this.time.now < this.invulnerableUntil) return;
     if (this.icicles.some((ic) => hitsPlayer(ic, playerRect))) this.hitByIcicle();
+  }
+
+  private createGrinch(): void {
+    this.grinch = this.add.image(0, 0, 'grinch').setOrigin(0.5, 1).setDepth(4).setVisible(false);
+  }
+
+  private createDarkness(): void {
+    const { width, height } = this.scale;
+    this.darkRT = this.add.renderTexture(0, 0, width, height).setOrigin(0, 0).setScrollFactor(0).setDepth(20).setVisible(false);
+  }
+
+  private updateCoalRain(deltaMs: number): void {
+    const body = this.player.body;
+    const playerPos: Point = { x: body.center.x, y: body.center.y };
+
+    // Grinčas persikelia į arčiausią atbrailą priešais Bitutę.
+    const perch = this.shardCollected ? null : pickPerch(this.level.grinchPerches, playerPos.x);
+    if (perch !== this.grinchPerch) this.moveGrinch(perch);
+
+    if (this.grinchPerch) {
+      this.grinch.setFlipX(playerPos.x > this.grinchPerch.x);
+      this.throwTimer += deltaMs;
+      if (this.throwTimer >= THROW_INTERVAL_MS) {
+        this.throwTimer = 0;
+        this.throwCoal(this.grinchPerch, playerPos, body.velocity.x);
+      }
+    }
+
+    const kept: Coal[] = [];
+    const keptSprites: Phaser.GameObjects.Image[] = [];
+    this.coals.forEach((c, i) => {
+      const next = updateCoal(c, deltaMs, this.level.platforms, this.level.groundY);
+      const sprite = this.coalSprites[i];
+      if (next.state === 'shattered') {
+        sprite.destroy();
+        this.coalShatter(next, playerPos);
+      } else {
+        sprite.setPosition(next.x, next.y).setRotation(sprite.rotation + deltaMs * 0.01);
+        kept.push(next);
+        keptSprites.push(sprite);
+      }
+    });
+    this.coals = kept;
+    this.coalSprites = keptSprites;
+
+    this.darkElapsed = Math.min(DARK_TOTAL_MS, this.darkElapsed + deltaMs);
+    this.darkness = darknessAlpha(this.darkElapsed);
+    this.drawDarkness();
+  }
+
+  private moveGrinch(perch: Point | null): void {
+    this.grinchPerch = perch;
+    if (!perch) {
+      this.tweens.add({ targets: this.grinch, alpha: 0, duration: 300, onComplete: () => this.grinch.setVisible(false) });
+      return;
+    }
+    this.grinch.setPosition(perch.x, perch.y).setVisible(true).setAlpha(0);
+    this.tweens.add({ targets: this.grinch, alpha: 1, duration: 400 });
+    this.smokePuff(perch.x, perch.y - 30, 6);
+  }
+
+  private throwCoal(from: Point, player: Point, playerVx: number): void {
+    const hand = { x: from.x + (this.grinch.flipX ? 18 : -18), y: from.y - 52 };
+    const target = aimPoint(player, playerVx, this.level.groundY, Phaser.Math.Between(-60, 60));
+    target.x = Phaser.Math.Clamp(target.x, 20, this.level.width - 20);
+    this.coals.push(createCoal(hand, target));
+    this.coalSprites.push(this.add.image(hand.x, hand.y, 'coal').setDepth(6));
+    // Grinčas pasilenkia mesdamas.
+    this.tweens.add({ targets: this.grinch, scaleY: 0.88, scaleX: 1.08, yoyo: true, duration: 120 });
+  }
+
+  private coalShatter(coal: Coal, player: Point): void {
+    this.coalsShattered++;
+    const bits = this.add.particles(coal.x, coal.y, 'coalBit', {
+      speed: { min: 80, max: 240 },
+      angle: { min: 200, max: 340 },
+      gravityY: 900,
+      lifespan: 700,
+      scale: { start: 1, end: 0.4 },
+      emitting: false,
+    }).setDepth(6);
+    bits.explode(14);
+    this.time.delayedCall(900, () => bits.destroy());
+    this.smokePuff(coal.x, coal.y - 10, 14);
+
+    if (smokeReaches(coal, player)) {
+      this.darkElapsed = restartDarkness(this.darkElapsed);
+      this.cameras.main.shake(120, 0.004);
+    }
+  }
+
+  private smokePuff(x: number, y: number, count: number): void {
+    const smoke = this.add.particles(x, y, 'smoke', {
+      speedY: { min: -70, max: -20 },
+      speedX: { min: -40, max: 40 },
+      lifespan: 1600,
+      scale: { start: 0.5, end: 2.2 },
+      alpha: { start: 0.85, end: 0 },
+      emitting: false,
+    }).setDepth(7);
+    smoke.explode(count);
+    this.time.delayedCall(1800, () => smoke.destroy());
+  }
+
+  /** Juoda uždanga per visą ekraną su šviesos ratu aplink Bitutę (jos galvos žibintuvėlis). */
+  private drawDarkness(): void {
+    if (this.darkness <= 0) {
+      this.darkRT.setVisible(false);
+      return;
+    }
+    const cam = this.cameras.main;
+    const sx = this.player.x - cam.worldView.x;
+    const sy = this.player.y - cam.worldView.y;
+    this.darkRT.setVisible(true).clear().fill(0x050505, this.darkness);
+    this.darkRT.erase('lamp', sx - LAMP_RADIUS, sy - LAMP_RADIUS);
   }
 
   private hitByIcicle(): void {
@@ -291,6 +447,49 @@ export class GameScene extends Phaser.Scene {
 
     g.fillStyle(0xdff1ff).fillRect(0, 0, 4, 4);
     g.generateTexture('iceBit', 4, 4);
+    g.clear();
+
+    // Grinčas: žalias liesas gyvis su raudona Kalėdų kepure, geltonomis akimis.
+    g.fillStyle(0x4a8527).fillRect(14, 50, 7, 22).fillRect(27, 50, 7, 22); // kojos
+    g.fillStyle(0x5c9e31).fillRoundedRect(10, 26, 28, 28, 8); // kūnas
+    g.fillStyle(0x5c9e31).fillRect(2, 30, 9, 6).fillRect(37, 30, 9, 6); // rankos
+    g.fillStyle(0xe8f4ff).fillTriangle(0, 30, 3, 36, 0, 38).fillTriangle(48, 30, 45, 36, 48, 38); // nagai
+    g.fillStyle(0x5c9e31).fillEllipse(24, 18, 26, 20); // galva
+    g.fillStyle(0xffe14d).fillEllipse(18, 16, 7, 5).fillEllipse(30, 16, 7, 5); // akys
+    g.fillStyle(0x111111).fillRect(17, 15, 2, 3).fillRect(29, 15, 2, 3);
+    g.lineStyle(2, 0x1f3d10).beginPath().moveTo(16, 22).lineTo(24, 25).lineTo(33, 20).strokePath(); // kreiva šypsena
+    g.fillStyle(0xd62828).fillTriangle(10, 11, 38, 11, 42, 0); // kepurė
+    g.fillStyle(0xffffff).fillRoundedRect(9, 8, 30, 5, 2).fillCircle(43, 3, 3);
+    g.generateTexture('grinch', 48, 72);
+    g.clear();
+
+    // Anglis: tamsus gumulas su žėrinčiomis žarijomis.
+    g.fillStyle(0x1b1b1f).fillCircle(9, 9, 8);
+    g.fillStyle(0x34343c).fillCircle(6, 6, 3);
+    g.fillStyle(0xff7b1c).fillCircle(12, 11, 1.6).fillCircle(7, 13, 1.2);
+    g.generateTexture('coal', 18, 18);
+    g.clear();
+
+    g.fillStyle(0x222226).fillRect(0, 0, 5, 5);
+    g.generateTexture('coalBit', 5, 5);
+    g.clear();
+
+    // Dūmai: minkštas tamsus debesėlis.
+    g.fillStyle(0x2a2a2e, 0.5).fillCircle(16, 16, 16);
+    g.fillStyle(0x151518, 0.7).fillCircle(16, 16, 10);
+    g.generateTexture('smoke', 32, 32);
     g.destroy();
+
+    // Žibintuvėlio šviesa: radialinis gradientas, kuriuo „ištrinama“ tamsa.
+    const d = LAMP_RADIUS * 2;
+    const lamp = this.textures.createCanvas('lamp', d, d)!;
+    const ctx = lamp.getContext();
+    const grad = ctx.createRadialGradient(LAMP_RADIUS, LAMP_RADIUS, 0, LAMP_RADIUS, LAMP_RADIUS, LAMP_RADIUS);
+    grad.addColorStop(0, 'rgba(255,255,255,1)');
+    grad.addColorStop(0.45, 'rgba(255,255,255,0.85)');
+    grad.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, d, d);
+    lamp.refresh();
   }
 }

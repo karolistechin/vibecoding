@@ -1,5 +1,6 @@
 import type { Zone } from '../mechanics/snowdrift';
 import type { IcicleConfig } from '../mechanics/icicle';
+import type { Point } from '../mechanics/coal';
 
 /**
  * Lygio duomenys atskirai nuo kodo, kad Grinčo išdaigas būtų
@@ -17,6 +18,8 @@ export interface LevelData {
   icicles: IcicleConfig[];
   /** Patikros taškų x koordinatės (žibintai), į kuriuos grąžinama pataikius varvekliui. */
   checkpoints: number[];
+  /** 3 trukdis: uolų viršūnės, nuo kurių Grinčas mėto anglis (kojų vieta). */
+  grinchPerches: Point[];
   shard: { x: number; y: number };
 }
 
@@ -56,5 +59,11 @@ export const level1: LevelData = {
     { x: 2190, y: 150, length: 36 },
   ],
   checkpoints: [80, 1000, 1900],
+  // Grinčas stovi ant uolų sniego kepurių (y = uolos viršus - 6).
+  grinchPerches: [
+    { x: 600, y: 84 },
+    { x: 1440, y: 74 },
+    { x: 2150, y: 84 },
+  ],
   shard: { x: 2300, y: 420 },
 };
