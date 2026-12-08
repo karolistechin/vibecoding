@@ -1,6 +1,7 @@
 import type { Zone } from '../mechanics/snowdrift';
 import type { IcicleConfig } from '../mechanics/icicle';
 import type { Point } from '../mechanics/coal';
+import type { GateConfig, KeyPartConfig } from '../mechanics/keyGate';
 
 /**
  * Lygio duomenys atskirai nuo kodo, kad Grinčo išdaigas būtų
@@ -20,6 +21,10 @@ export interface LevelData {
   checkpoints: number[];
   /** 3 trukdis: uolų viršūnės, nuo kurių Grinčas mėto anglis (kojų vieta). */
   grinchPerches: Point[];
+  /** 5 trukdis: trys išslapstytos rakto dalys. */
+  keyParts: KeyPartConfig[];
+  /** 5 trukdis: vartai, kurie atsidaro tik su visu raktu. */
+  gate: GateConfig;
   shard: { x: number; y: number };
 }
 
@@ -65,5 +70,12 @@ export const level1: LevelData = {
     { x: 1440, y: 74 },
     { x: 2150, y: 84 },
   ],
-  shard: { x: 2300, y: 420 },
+  // 5 trukdis: Grinčas paslėpė tris rakto dalis. Visos jos prieš vartus.
+  keyParts: [
+    { kind: 'bit', x: 24, y: 440, hint: 'pačioje pradžioje, už nugaros' },
+    { kind: 'bow', x: 1100, y: 268, hint: 'ant aukščiausios ledo platformos' },
+    { kind: 'shaft', x: 1390, y: 462, hint: 'įkasta didžiojoje pusnyje' },
+  ],
+  gate: { x: 2262, top: 240, width: 28 },
+  shard: { x: 2340, y: 420 },
 };

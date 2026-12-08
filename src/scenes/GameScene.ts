@@ -23,6 +23,22 @@ import {
   type Coal,
   type Point,
 } from '../mechanics/coal';
+import {
+  KEY_PARTS,
+  KEY_PART_NAMES,
+  collectPart,
+  createKeyState,
+  gateRect,
+  hasFullKey,
+  missingParts,
+  nearGate,
+  partsCollected,
+  shouldOpenGate,
+  touchesKeyPart,
+  type KeyPartKind,
+  type KeyState,
+} from '../mechanics/keyGate';
+import { sfx } from '../audio/sfx';
 
 const RUN_SPEED = 260;
 const JUMP_SPEED = 620;
@@ -48,6 +64,18 @@ export class GameScene extends Phaser.Scene {
   private throwTimer = THROW_INTERVAL_MS - FIRST_THROW_MS;
   private coalSprites: Phaser.GameObjects.Image[] = [];
   private darkRT!: Phaser.GameObjects.RenderTexture;
+  private keyPartSprites = new Map<KeyPartKind, Phaser.GameObjects.Image>();
+  private keyHudIcons = new Map<KeyPartKind, Phaser.GameObjects.Image>();
+  private keyHudText!: Phaser.GameObjects.Text;
+  private gateBars!: Phaser.GameObjects.Image;
+  private gateLock!: Phaser.GameObjects.Text;
+  private gateCollider!: Phaser.Physics.Arcade.Collider;
+  private lockedSoundAt = -Infinity;
+
+  /** 5 trukdis: kurios rakto dalys surinktos. Naudojama ir testuose. */
+  keyState: KeyState = createKeyState();
+  /** Ar vartai jau atidaryti. */
+  gateOpen = false;
 
   /** Skrendančios anglys. Naudojama ir naršyklės testuose. */
   coals: Coal[] = [];
@@ -107,6 +135,7 @@ export class GameScene extends Phaser.Scene {
     // Pusnys piešiamos virš elfo, kad atrodytų, jog jis į jas įklimpsta.
     for (const d of this.level.snowdrifts) this.drawSnowdrift(d);
 
+    this.createKeyAndGate();
     this.createGrinch();
     this.createDarkness();
 
@@ -123,13 +152,14 @@ export class GameScene extends Phaser.Scene {
       .setScrollFactor(0)
       .setDepth(30);
     this.statusText = this.add
-      .text(16, 40, '', { fontFamily: 'sans-serif', fontSize: '18px', color: '#bfe3ff', fontStyle: 'bold', stroke: '#0b1630', strokeThickness: 4 })
+      .text(16, 40, '', { fontFamily: 'sans-serif', fontSize: '18px', color: '#bfe3ff', fontStyle: 'bold', stroke: '#0b1630', strokeThickness: 4, wordWrap: { width: 800 } })
       .setScrollFactor(0)
       .setDepth(30);
 
     this.cursors = this.input.keyboard!.createCursorKeys();
     this.keys = this.input.keyboard!.addKeys('A,D,W,SPACE') as typeof this.keys;
 
+    this.createKeyHud();
     this.addSnowfall(width);
   }
 
@@ -157,6 +187,7 @@ export class GameScene extends Phaser.Scene {
 
     this.updateIcicles(this.game.loop.delta);
     this.updateCoalRain(this.game.loop.delta);
+    this.updateKeyAndGate();
 
     if (!this.shardCollected && this.time.now > this.messageUntil) {
       const shaking = this.icicles.some((ic) => ic.state === 'shaking');
@@ -165,7 +196,9 @@ export class GameScene extends Phaser.Scene {
       if (shaking) lines.push('⚠ Varveklis dreba!');
       if (this.darkness > 0) lines.push('💨 Juodi dūmai! Nieko nesimato...');
       else if (this.coals.length) lines.push('⚫ Grinčas mėto anglis!');
-      this.statusText.setColor('#bfe3ff').setText(lines.join('   '));
+      let text = lines.join('   ');
+      if (!this.gateOpen && this.keyHintVisible()) text = `${this.lockedMessage()}\n${text}`;
+      this.statusText.setColor('#bfe3ff').setText(text);
     }
   }
 
@@ -204,6 +237,140 @@ export class GameScene extends Phaser.Scene {
 
     if (this.time.now < this.invulnerableUntil) return;
     if (this.icicles.some((ic) => hitsPlayer(ic, playerRect))) this.hitByIcicle();
+  }
+
+  private createKeyAndGate(): void {
+    // Rakto dalys tarp pusnies sniego (gylis 4) ir su blizgesiu, kad būtų galima pastebėti.
+    for (const part of this.level.keyParts) {
+      const img = this.add.image(part.x, part.y, `key-${part.kind}`).setDepth(4);
+      this.tweens.add({ targets: img, angle: { from: -8, to: 8 }, yoyo: true, repeat: -1, duration: 900, ease: 'Sine.inOut' });
+      const glint = this.add.particles(part.x, part.y, 'sparkle', {
+        speed: { min: 10, max: 30 },
+        lifespan: 700,
+        scale: { start: 0.8, end: 0 },
+        alpha: { start: 1, end: 0 },
+        frequency: 380,
+        tint: 0xffe9a3,
+      }).setDepth(6);
+      img.setData('glint', glint);
+      this.keyPartSprites.set(part.kind, img);
+    }
+
+    // Vartai: du akmeniniai stulpai, tarp jų geležiniai virbai su spyna.
+    const { gate, groundY } = this.level;
+    const r = gateRect(gate, groundY);
+    const g = this.add.graphics().setDepth(3);
+    g.fillStyle(0x56607a, 1).fillRect(r.x - 18, r.y - 20, 18, r.height + 20).fillRect(r.x + r.width, r.y - 20, 18, r.height + 20);
+    g.fillStyle(0xeaf4ff, 1).fillRoundedRect(r.x - 22, r.y - 28, 26, 12, 6).fillRoundedRect(r.x + r.width - 4, r.y - 28, 26, 12, 6);
+    g.fillStyle(0x3b4a6b, 1).fillRect(r.x - 18, r.y - 20, r.width + 36, 10);
+    this.gateBars = this.add.image(r.x, r.y, 'gate').setOrigin(0, 0).setDisplaySize(r.width, r.height).setDepth(2);
+    this.gateLock = this.add
+      .text(r.x + r.width / 2, groundY - 120, '🔒', { fontSize: '26px' })
+      .setOrigin(0.5)
+      .setDepth(4);
+    const wall = this.add.zone(r.x + r.width / 2, r.y + r.height / 2, r.width, r.height);
+    this.physics.add.existing(wall, true);
+    this.gateCollider = this.physics.add.collider(this.player, wall);
+  }
+
+  private createKeyHud(): void {
+    const right = this.scale.width - 16;
+    this.keyHudText = this.add
+      .text(right, 14, '', { fontFamily: 'sans-serif', fontSize: '16px', color: '#ffe9a3', stroke: '#0b1630', strokeThickness: 4 })
+      .setOrigin(1, 0)
+      .setScrollFactor(0)
+      .setDepth(30);
+    KEY_PARTS.forEach((kind, i) => {
+      const icon = this.add
+        .image(right - 84 + i * 30, 52, `key-${kind}`)
+        .setScrollFactor(0)
+        .setDepth(30)
+        .setTint(0x334055)
+        .setAlpha(0.7);
+      this.keyHudIcons.set(kind, icon);
+    });
+    this.refreshKeyHud();
+  }
+
+  private refreshKeyHud(): void {
+    this.keyHudText.setText(this.gateOpen ? '🔓 Vartai atidaryti' : `🗝 Rakto dalys: ${partsCollected(this.keyState)} / 3`);
+    for (const [kind, icon] of this.keyHudIcons) {
+      if (this.keyState.collected.has(kind)) icon.clearTint().setAlpha(1);
+    }
+  }
+
+  private updateKeyAndGate(): void {
+    const body = this.player.body;
+    const playerRect: Rect = { x: body.x, y: body.y, width: body.width, height: body.height };
+
+    for (const part of this.level.keyParts) {
+      if (this.keyState.collected.has(part.kind) || !touchesKeyPart(part, playerRect)) continue;
+      this.keyState = collectPart(this.keyState, part.kind);
+      this.pickUpKeyPart(part.kind);
+    }
+
+    if (this.gateOpen) return;
+    if (shouldOpenGate(this.keyState, this.level.gate, this.level.groundY, playerRect)) {
+      this.openGate();
+    } else if (nearGate(this.level.gate, this.level.groundY, playerRect) && this.time.now - this.lockedSoundAt > 2500) {
+      this.lockedSoundAt = this.time.now;
+      sfx.locked();
+      this.tweens.add({ targets: this.gateLock, x: this.gateLock.x + 4, yoyo: true, repeat: 3, duration: 50 });
+    }
+  }
+
+  private pickUpKeyPart(kind: KeyPartKind): void {
+    const img = this.keyPartSprites.get(kind)!;
+    (img.getData('glint') as Phaser.GameObjects.Particles.ParticleEmitter).destroy();
+    const icon = this.keyHudIcons.get(kind)!;
+    // Dalis „nuskrenda“ į ekrano kampą, kur sudedamas raktas.
+    const cam = this.cameras.main;
+    this.tweens.add({
+      targets: img,
+      x: cam.worldView.x + icon.x,
+      y: cam.worldView.y + icon.y,
+      scale: 1.6,
+      duration: 450,
+      ease: 'Cubic.in',
+      onComplete: () => {
+        img.destroy();
+        this.refreshKeyHud();
+        this.tweens.add({ targets: icon, scale: 1.5, yoyo: true, duration: 150 });
+      },
+    });
+    const n = partsCollected(this.keyState);
+    if (hasFullKey(this.keyState)) {
+      sfx.keyComplete();
+      this.statusText.setColor('#ffe9a3').setText('🗝 Raktas sudėtas! Skubėk prie vartų.');
+    } else {
+      sfx.keyPart();
+      this.statusText.setColor('#ffe9a3').setText(`🗝 Rasta: ${KEY_PART_NAMES[kind]} (${n} / 3)`);
+    }
+    this.messageUntil = this.time.now + 1800;
+  }
+
+  private openGate(): void {
+    this.gateOpen = true;
+    this.gateCollider.destroy();
+    sfx.gateOpen();
+    this.gateLock.setText('🔓');
+    this.tweens.add({ targets: this.gateLock, alpha: 0, y: this.gateLock.y - 30, delay: 400, duration: 600 });
+    this.tweens.add({ targets: this.gateBars, displayHeight: 8, duration: 1200, ease: 'Sine.inOut' });
+    this.cameras.main.shake(400, 0.003);
+    this.statusText.setColor('#ffe9a3').setText('🔓 Vartai atsidarė!');
+    this.messageUntil = this.time.now + 1500;
+    this.refreshKeyHud();
+  }
+
+  private keyHintVisible(): boolean {
+    const body = this.player.body;
+    return nearGate(this.level.gate, this.level.groundY, { x: body.x, y: body.y, width: body.width, height: body.height });
+  }
+
+  private lockedMessage(): string {
+    const missing = missingParts(this.keyState);
+    const hints = this.level.keyParts.filter((p) => missing.includes(p.kind)).map((p) => `${KEY_PART_NAMES[p.kind]} (${p.hint})`);
+    return `🔒 Vartai užrakinti! Trūksta: ${hints.join('; ')}.`;
   }
 
   private createGrinch(): void {
@@ -361,6 +528,7 @@ export class GameScene extends Phaser.Scene {
     if (this.shardCollected) return;
     this.shardCollected = true;
     shard.destroy();
+    sfx.shard();
     this.statusText.setColor('#ffd75e').setText('★ Žvaigždės šukė surinkta! (1 / 12)');
   }
 
@@ -472,6 +640,30 @@ export class GameScene extends Phaser.Scene {
 
     g.fillStyle(0x222226).fillRect(0, 0, 5, 5);
     g.generateTexture('coalBit', 5, 5);
+    g.clear();
+
+    // Rakto dalys (auksinės): kilpa, strypas, dantukai.
+    g.lineStyle(4, 0xffc53d).strokeCircle(11, 11, 7);
+    g.fillStyle(0xfff1b8).fillCircle(8, 8, 2);
+    g.generateTexture('key-bow', 22, 22);
+    g.clear();
+    g.fillStyle(0xffc53d).fillRect(1, 8, 20, 6);
+    g.fillStyle(0xfff1b8).fillRect(2, 9, 18, 2);
+    g.generateTexture('key-shaft', 22, 22);
+    g.clear();
+    g.fillStyle(0xffc53d).fillRect(1, 5, 8, 6).fillRect(9, 5, 4, 14).fillRect(15, 5, 4, 10).fillRect(9, 5, 12, 5);
+    g.generateTexture('key-bit', 22, 22);
+    g.clear();
+
+    // Mažas keturkampis žvaigždės spindulys blizgesiui.
+    g.fillStyle(0xffffff).fillTriangle(4, 0, 5, 4, 3, 4).fillTriangle(4, 8, 5, 4, 3, 4).fillTriangle(0, 4, 4, 3, 4, 5).fillTriangle(8, 4, 4, 3, 4, 5);
+    g.generateTexture('sparkle', 8, 8);
+    g.clear();
+
+    // Vartų virbai: geležiniai strypai su skersiniais ir smaigaliais.
+    g.fillStyle(0x2b2f3a).fillRect(0, 0, 28, 6).fillRect(0, 110, 28, 6).fillRect(0, 234, 28, 6);
+    g.fillStyle(0x4d5566).fillRect(2, 0, 5, 240).fillRect(11, 0, 5, 240).fillRect(20, 0, 5, 240);
+    g.generateTexture('gate', 28, 240);
     g.clear();
 
     // Dūmai: minkštas tamsus debesėlis.
