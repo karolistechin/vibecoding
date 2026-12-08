@@ -20,6 +20,7 @@ import {
   restartDarkness,
   smokeReaches,
   updateCoal,
+  surfaceBelow,
   type Coal,
   type Point,
 } from '../mechanics/coal';
@@ -46,6 +47,14 @@ import {
   updateIce,
   type IceTile,
 } from '../mechanics/thinIce';
+import {
+  createShards,
+  nearShard,
+  notesFound,
+  pickRealIndex,
+  touchShard,
+  type ShardSpot,
+} from '../mechanics/fakeShards';
 import { sfx } from '../audio/sfx';
 
 const RUN_SPEED = 260;
@@ -84,6 +93,15 @@ export class GameScene extends Phaser.Scene {
   private footprintSprites: Phaser.GameObjects.Image[] = [];
   private lakeGrinch!: Phaser.GameObjects.Image;
   private grinchWalked = false;
+  private shardSprites: Phaser.GameObjects.Image[] = [];
+  private noteSprites: { sprite: Phaser.GameObjects.Image; note: number }[] = [];
+  private notePanel!: Phaser.GameObjects.Container;
+  private noteText!: Phaser.GameObjects.Text;
+  private noteShownAt = -Infinity;
+  private openNote: number | null = null;
+
+  /** 7 trukdis: šukės (viena tikra). Naudojama ir testuose. */
+  shards: ShardSpot[] = [];
 
   /** 6 trukdis: ežero ledo plytelės. Naudojama ir testuose. */
   ice: IceTile[] = [];
@@ -140,16 +158,11 @@ export class GameScene extends Phaser.Scene {
       solids.add(r);
     }
 
-    // Žvaigždės šukė lygio gale.
-    const shard = this.physics.add.staticImage(this.level.shard.x, this.level.shard.y, 'shard');
-    this.tweens.add({ targets: shard, y: shard.y - 10, yoyo: true, repeat: -1, duration: 700, ease: 'Sine.inOut' });
-
     // Elfas.
     const s = this.level.playerStart;
     this.player = this.physics.add.sprite(s.x, s.y, 'elf');
     this.player.setCollideWorldBounds(true);
     this.physics.add.collider(this.player, solids);
-    this.physics.add.overlap(this.player, shard, () => this.collectShard(shard));
 
     this.createIcicles();
     this.drawCheckpoints();
@@ -159,6 +172,7 @@ export class GameScene extends Phaser.Scene {
 
     this.createKeyAndGate();
     this.createLake();
+    this.createShards();
     this.createGrinch();
     this.createDarkness();
 
@@ -183,6 +197,7 @@ export class GameScene extends Phaser.Scene {
     this.keys = this.input.keyboard!.addKeys('A,D,W,SPACE') as typeof this.keys;
 
     this.createKeyHud();
+    this.createNotePanel();
     this.addSnowfall(width);
   }
 
@@ -212,12 +227,14 @@ export class GameScene extends Phaser.Scene {
     this.updateCoalRain(this.game.loop.delta);
     this.updateKeyAndGate();
     this.updateLake(this.game.loop.delta);
+    this.updateShards();
 
     if (!this.shardCollected && this.time.now > this.messageUntil) {
       const shaking = this.icicles.some((ic) => ic.state === 'shaking');
       const lines = [];
       if (this.speedMultiplier < 1) lines.push('❄ Klampi pusnis! Greitis ×0.5');
       if (shaking) lines.push('⚠ Varveklis dreba!');
+      if (this.player.x > this.level.shardSlots[0].x - 160) lines.push('✨ Kuri šukė tikra? Įsižiūrėk, kuri žiba. Netikra pavirs anglimi!');
       if (this.onLake()) lines.push('👣 Eik tik žaliais Grinčo pėdsakais!');
       if (this.darkness > 0) lines.push('💨 Juodi dūmai! Nieko nesimato...');
       else if (this.coals.length) lines.push('⚫ Grinčas mėto anglis!');
@@ -695,12 +712,153 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  private collectShard(shard: Phaser.Physics.Arcade.Image): void {
+  private createShards(): void {
+    const slots = this.level.shardSlots;
+    this.shards = createShards(slots, pickRealIndex(slots.length));
+    this.shardSprites = this.shards.map((sh) => {
+      const img = this.add.image(sh.x, sh.y, 'shard').setDepth(4);
+      this.tweens.add({ targets: img, y: sh.y - 10, yoyo: true, repeat: -1, duration: 700 + Phaser.Math.Between(-80, 80), ease: 'Sine.inOut' });
+      if (sh.real) {
+        // Tikra šukė tyliai žiba auksinėmis kibirkštimis.
+        const glint = this.add.particles(sh.x, sh.y, 'sparkle', {
+          x: { min: -14, max: 14 },
+          y: { min: -14, max: 14 },
+          lifespan: 600,
+          scale: { start: 1, end: 0 },
+          frequency: 260,
+          tint: 0xfff4c2,
+        }).setDepth(5);
+        img.setData('glint', glint);
+      } else {
+        // Netikra šukė retkarčiais trumpam sužaliuoja: Grinčo burtai.
+        this.time.addEvent({
+          delay: Phaser.Math.Between(2200, 3600),
+          loop: true,
+          callback: () => {
+            if (!img.active || img.getData('coal')) return;
+            img.setTint(0x8fe04a);
+            this.time.delayedCall(140, () => img.active && img.clearTint());
+          },
+        });
+      }
+      return img;
+    });
+  }
+
+  private updateShards(): void {
+    const body = this.player.body;
+    const p = { x: body.center.x, y: body.center.y };
+    this.shards.forEach((sh, i) => {
+      if (sh.state !== 'waiting' || !nearShard(sh, p)) return;
+      const r = touchShard(this.shards, i);
+      this.shards = r.shards;
+      if (r.result === 'real') this.collectShard(i);
+      else if (r.result === 'fake') this.fakeShard(i, r.note!);
+    });
+    // Ant žemės gulintį raštelį galima perskaityti dar kartą.
+    for (const n of this.noteSprites) {
+      if (this.openNote !== n.note && Math.hypot(n.sprite.x - p.x, n.sprite.y - p.y) < 34) this.showNote(n.note);
+    }
+    if (this.openNote !== null && this.time.now - this.noteShownAt > 6000) this.hideNote();
+  }
+
+  private fakeShard(i: number, note: number): void {
+    const img = this.shardSprites[i];
+    img.setData('coal', true);
+    this.tweens.killTweensOf(img);
+    sfx.fakeShard();
+    // Šukė sudreba, pajuoduoja ir pavirsta anglimi, kuri nukrenta ant žemės.
+    this.tweens.add({
+      targets: img,
+      angle: { from: -15, to: 15 },
+      yoyo: true,
+      repeat: 2,
+      duration: 50,
+      onComplete: () => {
+        img.setTexture('coal').setScale(1.6).setAngle(0);
+        this.smokePuff(img.x, img.y, 10);
+        const floor = surfaceBelow(img.x, img.y, this.level.platforms, this.level.groundY);
+        this.tweens.add({ targets: img, y: floor - 14, duration: 350, ease: 'Bounce.out' });
+      },
+    });
+    img.setTint(0x333333);
+
+    // Šalia iš oro nusklendžia Grinčo raštelis.
+    const side = img.x + (this.player.x < img.x ? 34 : -34);
+    const floor = surfaceBelow(side, img.y, this.level.platforms, this.level.groundY);
+    const paper = this.add.image(side, img.y - 50, 'note').setDepth(4).setAlpha(0);
+    this.tweens.add({ targets: paper, alpha: 1, y: floor - 8, angle: { from: -25, to: 8 }, duration: 900, ease: 'Sine.out' });
+    this.noteSprites.push({ sprite: paper, note });
+
+    const laugh = this.add
+      .text(img.x, img.y - 50, 'Cha cha! Netikra!', { fontFamily: 'sans-serif', fontSize: '16px', color: '#7bd442', stroke: '#0b1630', strokeThickness: 4 })
+      .setOrigin(0.5)
+      .setDepth(8);
+    this.tweens.add({ targets: laugh, y: laugh.y - 30, alpha: 0, delay: 700, duration: 800, onComplete: () => laugh.destroy() });
+    this.showNote(note);
+  }
+
+  private createNotePanel(): void {
+    const w = 560;
+    const h = 150;
+    const bg = this.add.graphics();
+    bg.fillStyle(0x000000, 0.35).fillRoundedRect(-w / 2 + 6, -h / 2 + 6, w, h, 10);
+    bg.fillStyle(0xf3e6c4, 1).fillRoundedRect(-w / 2, -h / 2, w, h, 10);
+    bg.lineStyle(2, 0x8a6d3b, 1).strokeRoundedRect(-w / 2, -h / 2, w, h, 10);
+    bg.fillStyle(0x7bd442, 1).fillCircle(w / 2 - 22, -h / 2 + 22, 7);
+    const title = this.add
+      .text(-w / 2 + 20, -h / 2 + 12, 'Grinčo raštelis', { fontFamily: 'Georgia, serif', fontSize: '14px', color: '#8a6d3b', fontStyle: 'bold' })
+      .setOrigin(0, 0);
+    this.noteText = this.add
+      .text(0, 12, '', { fontFamily: 'Georgia, serif', fontSize: '20px', color: '#3b2a14', fontStyle: 'italic', align: 'center', wordWrap: { width: w - 50 } })
+      .setOrigin(0.5);
+    this.notePanel = this.add
+      .container(this.scale.width / 2, 170, [bg, title, this.noteText])
+      .setScrollFactor(0)
+      .setDepth(31)
+      .setVisible(false);
+  }
+
+  private showNote(note: number): void {
+    this.openNote = note;
+    this.noteShownAt = this.time.now;
+    this.noteText.setText(`„${this.level.grinchNotes[note] ?? '...'}“`);
+    this.notePanel.setVisible(true).setAlpha(0).setAngle(-2);
+    this.tweens.add({ targets: this.notePanel, alpha: 1, angle: 0, duration: 300 });
+  }
+
+  private hideNote(): void {
+    this.openNote = null;
+    this.tweens.add({ targets: this.notePanel, alpha: 0, duration: 400, onComplete: () => this.notePanel.setVisible(false) });
+  }
+
+  private collectShard(i: number): void {
     if (this.shardCollected) return;
     this.shardCollected = true;
-    shard.destroy();
+    const img = this.shardSprites[i];
+    (img.getData('glint') as Phaser.GameObjects.Particles.ParticleEmitter | undefined)?.destroy();
+    this.tweens.killTweensOf(img);
+    this.tweens.add({ targets: img, scale: 2.5, alpha: 0, angle: 180, duration: 700, onComplete: () => img.destroy() });
     sfx.shard();
+    if (this.openNote !== null) this.hideNote();
     this.statusText.setColor('#ffd75e').setText('★ Žvaigždės šukė surinkta! (1 / 12)');
+    const found = notesFound(this.shards);
+    const banner = this.add
+      .text(this.scale.width / 2, this.scale.height / 2 - 40, `★ Tikra žvaigždės šukė!  1 / 12\nGrinčo raštelių rasta: ${found} / ${this.shards.length - 1}`, {
+        fontFamily: 'sans-serif',
+        fontSize: '30px',
+        color: '#ffd75e',
+        align: 'center',
+        fontStyle: 'bold',
+        stroke: '#0b1630',
+        strokeThickness: 6,
+      })
+      .setOrigin(0.5)
+      .setScrollFactor(0)
+      .setDepth(32)
+      .setScale(0.5)
+      .setAlpha(0);
+    this.tweens.add({ targets: banner, scale: 1, alpha: 1, duration: 500, ease: 'Back.out' });
   }
 
   private drawSnowdrift(d: { x: number; y: number; width: number; height: number }): void {
@@ -811,6 +969,13 @@ export class GameScene extends Phaser.Scene {
 
     g.fillStyle(0x222226).fillRect(0, 0, 5, 5);
     g.generateTexture('coalBit', 5, 5);
+    g.clear();
+
+    // Grinčo raštelis: sulankstytas popieriaus lapelis su kreivomis eilutėmis.
+    g.fillStyle(0xf3e6c4).fillRect(0, 0, 22, 16);
+    g.fillStyle(0xd9c79c).fillTriangle(15, 0, 22, 0, 22, 7);
+    g.lineStyle(1, 0x6b4f2a).beginPath().moveTo(3, 5).lineTo(13, 4).moveTo(3, 9).lineTo(18, 10).moveTo(3, 13).lineTo(11, 12).strokePath();
+    g.generateTexture('note', 22, 16);
     g.clear();
 
     // Ežero ledo plytelė ir įskilusi plytelė.

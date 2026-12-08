@@ -28,18 +28,24 @@ export interface LevelData {
   gate: GateConfig;
   /** 6 trukdis: užšalęs ežeras, kur saugu tik ant Grinčo pėdsakų. */
   lake: LakeConfig;
-  shard: { x: number; y: number };
+  /** 7 trukdis: šukių vietos. Viena (atsitiktinė) tikra, kitos Grinčo netikros. */
+  shardSlots: Point[];
+  /** 7 trukdis: Grinčo rašteliai, pasirodantys prie netikrų šukių. */
+  grinchNotes: string[];
 }
 
 export const level1: LevelData = {
   name: '1. Slidus krantas',
-  width: 3700,
+  width: 3900,
   groundY: 480,
   playerStart: { x: 80, y: 400 },
   platforms: [
     { x: 700, y: 380, width: 180, height: 20 },
     { x: 1000, y: 300, width: 160, height: 20 },
     { x: 1650, y: 360, width: 200, height: 20 },
+    // Už ežero: laipteliai iki aukštai padėtų šukių (7 trukdis).
+    { x: 3520, y: 370, width: 120, height: 20 },
+    { x: 3680, y: 290, width: 120, height: 20 },
   ],
   // Pusnys guli ant žemės: y = groundY - height.
   snowdrifts: [
@@ -82,5 +88,17 @@ export const level1: LevelData = {
   gate: { x: 2262, top: 240, width: 28 },
   // 6 trukdis: už vartų užšalęs ežeras. G = žalias Grinčo pėdsakas, . = plonas ledas.
   lake: { x: 2480, tileWidth: 48, pattern: '..GG...G..GG..G..' },
-  shard: { x: 3600, y: 420 },
+  // 7 trukdis: keturios šukės, tik viena tikra.
+  shardSlots: [
+    { x: 3460, y: 420 },
+    { x: 3580, y: 330 },
+    { x: 3740, y: 250 },
+    { x: 3840, y: 420 },
+  ],
+  // Rašteliai tik užsimena apie tai, kas nutiko prieš 50 metų. Visa tiesa paaiškės vėliau.
+  grinchNotes: [
+    'Prieš 50 metų ant kalno visą Kūčių naktį degė vienas langas. Kažkas laukė iki pat ryto. – G.',
+    'Tą naktį siautė pūga. Rogių varpeliai skambėjo visai arti... o paskui vis tolyn ir tolyn. – G.',
+    'Tas laiškas buvo parašytas pačiomis gražiausiomis raidėmis. Paklausk Senelio, ar jis jį kada nors perskaitė. – G.',
+  ],
 };

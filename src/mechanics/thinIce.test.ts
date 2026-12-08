@@ -66,9 +66,9 @@ describe('pėdsakai ant ledo', () => {
     expect(MAX_GAP_TILES * level1.lake.tileWidth + 32).toBeLessThan(230);
   });
 
-  it('ežeras tarp vartų ir šukės, o prieš jį yra žibintas', () => {
+  it('ežeras tarp vartų ir šukių, o prieš jį yra žibintas', () => {
     expect(level1.lake.x).toBeGreaterThan(level1.gate.x);
-    expect(level1.shard.x).toBeGreaterThan(level1.lake.x + level1.lake.pattern.length * level1.lake.tileWidth);
+    for (const s of level1.shardSlots) expect(s.x).toBeGreaterThan(level1.lake.x + level1.lake.pattern.length * level1.lake.tileWidth);
     expect(level1.checkpoints.some((c) => c > level1.gate.x && c < level1.lake.x)).toBe(true);
   });
 });
