@@ -97,6 +97,10 @@ export const sfx = {
     noise(0.08, 0.25, 4000);
     play([{ freq: 2400, dur: 0.06, type: 'square', vol: 0.04, to: 900 }]);
   },
+  /** Grinčo žingsnis per ledą. */
+  footstep(): void {
+    play([{ freq: 220, dur: 0.07, type: 'triangle', vol: 0.06, to: 140 }]);
+  },
   /** Įkritimas į vandenį. */
   splash(): void {
     noise(0.5, 0.35, 900);

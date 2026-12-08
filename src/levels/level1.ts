@@ -2,6 +2,7 @@ import type { Zone } from '../mechanics/snowdrift';
 import type { IcicleConfig } from '../mechanics/icicle';
 import type { Point } from '../mechanics/coal';
 import type { GateConfig, KeyPartConfig } from '../mechanics/keyGate';
+import type { LakeConfig } from '../mechanics/thinIce';
 
 /**
  * Lygio duomenys atskirai nuo kodo, kad Grinčo išdaigas būtų
@@ -25,12 +26,14 @@ export interface LevelData {
   keyParts: KeyPartConfig[];
   /** 5 trukdis: vartai, kurie atsidaro tik su visu raktu. */
   gate: GateConfig;
+  /** 6 trukdis: užšalęs ežeras, kur saugu tik ant Grinčo pėdsakų. */
+  lake: LakeConfig;
   shard: { x: number; y: number };
 }
 
 export const level1: LevelData = {
   name: '1. Slidus krantas',
-  width: 2400,
+  width: 3700,
   groundY: 480,
   playerStart: { x: 80, y: 400 },
   platforms: [
@@ -63,7 +66,7 @@ export const level1: LevelData = {
     { x: 2130, y: 150, length: 50 },
     { x: 2190, y: 150, length: 36 },
   ],
-  checkpoints: [80, 1000, 1900],
+  checkpoints: [80, 1000, 1900, 2400, 3360],
   // Grinčas stovi ant uolų sniego kepurių (y = uolos viršus - 6).
   grinchPerches: [
     { x: 600, y: 84 },
@@ -77,5 +80,7 @@ export const level1: LevelData = {
     { kind: 'shaft', x: 1390, y: 462, hint: 'įkasta didžiojoje pusnyje' },
   ],
   gate: { x: 2262, top: 240, width: 28 },
-  shard: { x: 2340, y: 420 },
+  // 6 trukdis: už vartų užšalęs ežeras. G = žalias Grinčo pėdsakas, . = plonas ledas.
+  lake: { x: 2480, tileWidth: 48, pattern: '..GG...G..GG..G..' },
+  shard: { x: 3600, y: 420 },
 };

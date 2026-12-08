@@ -38,6 +38,14 @@ import {
   type KeyPartKind,
   type KeyState,
 } from '../mechanics/keyGate';
+import {
+  createIce,
+  footprintPath,
+  lakeWidth,
+  overHole,
+  updateIce,
+  type IceTile,
+} from '../mechanics/thinIce';
 import { sfx } from '../audio/sfx';
 
 const RUN_SPEED = 260;
@@ -71,6 +79,16 @@ export class GameScene extends Phaser.Scene {
   private gateLock!: Phaser.GameObjects.Text;
   private gateCollider!: Phaser.Physics.Arcade.Collider;
   private lockedSoundAt = -Infinity;
+  private iceSprites: Phaser.GameObjects.Image[] = [];
+  private iceBodies: Phaser.GameObjects.Zone[] = [];
+  private footprintSprites: Phaser.GameObjects.Image[] = [];
+  private lakeGrinch!: Phaser.GameObjects.Image;
+  private grinchWalked = false;
+
+  /** 6 trukdis: ežero ledo plytelės. Naudojama ir testuose. */
+  ice: IceTile[] = [];
+  /** Kiek kartų veikėja įlūžo į ežerą. */
+  iceFalls = 0;
 
   /** 5 trukdis: kurios rakto dalys surinktos. Naudojama ir testuose. */
   keyState: KeyState = createKeyState();
@@ -110,8 +128,12 @@ export class GameScene extends Phaser.Scene {
 
     // Žemė ir platformos.
     const solids = this.physics.add.staticGroup();
-    const ground = this.add.rectangle(width / 2, groundY + (viewH - groundY) / 2, width, viewH - groundY, 0xdfe9f5);
-    solids.add(ground);
+    // Žemė iš dviejų dalių: tarp jų užšalęs ežeras (6 trukdis).
+    const lakeL = this.level.lake.x;
+    const lakeR = lakeL + lakeWidth(this.level.lake);
+    for (const [from, to] of [[0, lakeL], [lakeR, width]]) {
+      solids.add(this.add.rectangle((from + to) / 2, groundY + (viewH - groundY) / 2, to - from, viewH - groundY, 0xdfe9f5));
+    }
     for (const p of this.level.platforms) {
       const r = this.add.rectangle(p.x + p.width / 2, p.y + p.height / 2, p.width, p.height, 0xa9c4e0);
       r.setStrokeStyle(2, 0xffffff);
@@ -136,6 +158,7 @@ export class GameScene extends Phaser.Scene {
     for (const d of this.level.snowdrifts) this.drawSnowdrift(d);
 
     this.createKeyAndGate();
+    this.createLake();
     this.createGrinch();
     this.createDarkness();
 
@@ -188,12 +211,14 @@ export class GameScene extends Phaser.Scene {
     this.updateIcicles(this.game.loop.delta);
     this.updateCoalRain(this.game.loop.delta);
     this.updateKeyAndGate();
+    this.updateLake(this.game.loop.delta);
 
     if (!this.shardCollected && this.time.now > this.messageUntil) {
       const shaking = this.icicles.some((ic) => ic.state === 'shaking');
       const lines = [];
       if (this.speedMultiplier < 1) lines.push('❄ Klampi pusnis! Greitis ×0.5');
       if (shaking) lines.push('⚠ Varveklis dreba!');
+      if (this.onLake()) lines.push('👣 Eik tik žaliais Grinčo pėdsakais!');
       if (this.darkness > 0) lines.push('💨 Juodi dūmai! Nieko nesimato...');
       else if (this.coals.length) lines.push('⚫ Grinčas mėto anglis!');
       let text = lines.join('   ');
@@ -362,6 +387,147 @@ export class GameScene extends Phaser.Scene {
     this.refreshKeyHud();
   }
 
+  private createLake(): void {
+    const { lake, groundY } = this.level;
+    const viewH = this.scale.height;
+    const left = lake.x;
+    const w = lakeWidth(lake);
+    // Tamsus ledinis vanduo po ledu.
+    const water = this.add.graphics().setDepth(0);
+    water.fillStyle(0x0d3a66, 1).fillRect(left, groundY + 6, w, viewH - groundY);
+    water.fillStyle(0x1f5f96, 1).fillRect(left, groundY + 6, w, 6);
+    // Krantai: sniego kraštai ežero šonuose.
+    const shore = this.add.graphics().setDepth(5);
+    shore.fillStyle(0xdfe9f5, 1).fillEllipse(left, groundY + 4, 40, 22).fillEllipse(left + w, groundY + 4, 40, 22);
+
+    this.ice = createIce(lake);
+    const group = this.physics.add.staticGroup();
+    for (const t of this.ice) {
+      this.iceSprites.push(this.add.image(t.x, groundY, 'iceTile').setOrigin(0, 0).setDisplaySize(t.width, 14).setDepth(1));
+      const zone = this.add.zone(t.x + t.width / 2, groundY + 7, t.width, 14);
+      group.add(zone);
+      this.iceBodies.push(zone);
+      if (t.safe) {
+        // Du žali pėdsakai (kairė ir dešinė pėda), iš pradžių nematomi.
+        const fp = this.add.image(t.x + t.width / 2, groundY + 5, 'footprint').setDepth(21).setAlpha(0).setScale(1.2); // švyti net per juodus dūmus
+        this.footprintSprites.push(fp);
+      }
+    }
+    this.physics.add.collider(this.player, group);
+    this.lakeGrinch = this.add.image(left - 120, groundY, 'grinch').setOrigin(0.5, 1).setDepth(4).setVisible(false);
+  }
+
+  /** Grinčas pirmą kartą perbėga ežerą, palikdamas švytinčius žalius pėdsakus. */
+  private grinchCrossesLake(): void {
+    this.grinchWalked = true;
+    const { groundY } = this.level;
+    const path = footprintPath(this.ice);
+    const g = this.lakeGrinch.setVisible(true).setAlpha(1).setPosition(this.level.lake.x - 20, groundY).setFlipX(false);
+    this.smokePuff(g.x, groundY - 30, 6);
+    const hop = (i: number): void => {
+      if (i >= path.length) {
+        const endX = this.level.lake.x + lakeWidth(this.level.lake) + 80;
+        this.tweens.add({
+          targets: g,
+          x: endX,
+          duration: 350,
+          onComplete: () => {
+            const laugh = this.add
+              .text(endX, groundY - 90, 'Cha cha!', { fontFamily: 'sans-serif', fontSize: '18px', color: '#7bd442', stroke: '#0b1630', strokeThickness: 4 })
+              .setOrigin(0.5)
+              .setDepth(8);
+            this.tweens.add({ targets: laugh, y: laugh.y - 24, alpha: 0, delay: 900, duration: 700, onComplete: () => laugh.destroy() });
+            this.time.delayedCall(700, () => {
+              this.smokePuff(g.x, groundY - 30, 8);
+              g.setVisible(false);
+            });
+          },
+        });
+        return;
+      }
+      this.tweens.add({
+        targets: g,
+        x: path[i],
+        duration: 420,
+        onUpdate: (tw) => g.setY(groundY - Math.sin(tw.progress * Math.PI) * 40),
+        onComplete: () => {
+          g.setY(groundY);
+          const fp = this.footprintSprites[i];
+          fp.setAlpha(1);
+          // Pėdsakai tyliai švyti, kad būtų matomi.
+          this.tweens.add({ targets: fp, alpha: 0.55, yoyo: true, repeat: -1, duration: 800, ease: 'Sine.inOut' });
+          sfx.footstep();
+          hop(i + 1);
+        },
+      });
+    };
+    hop(0);
+  }
+
+  private onLake(): boolean {
+    const x = this.player.body.center.x;
+    return x >= this.level.lake.x && x <= this.level.lake.x + lakeWidth(this.level.lake);
+  }
+
+  private updateLake(deltaMs: number): void {
+    const body = this.player.body;
+    const { groundY } = this.level;
+    // Grinčas perbėga ežerą, kai tik Bitutė praeina pro vartus.
+    if (!this.grinchWalked && body.center.x > this.level.gate.x + this.level.gate.width + 20) this.grinchCrossesLake();
+
+    const standing = body.blocked.down && Math.abs(body.bottom - groundY) < 3;
+    const feet = standing ? { left: body.x + 2, right: body.right - 2 } : null;
+    const next = updateIce(this.ice, deltaMs, feet);
+    next.forEach((t, i) => {
+      const prev = this.ice[i];
+      const sprite = this.iceSprites[i];
+      if (prev.state !== t.state) {
+        if (t.state === 'cracking') {
+          sprite.setTexture('iceCracked');
+          sfx.iceCrack();
+        } else if (t.state === 'broken') {
+          sprite.setVisible(false);
+          // Statinį kūną reikia išimti iš fizikos pasaulio, ne tik išjungti.
+          this.physics.world.disableBody(this.iceBodies[i].body as Phaser.Physics.Arcade.StaticBody);
+          this.shatter(t.x + t.width / 2, groundY);
+        } else {
+          // Eketė vėl užšąla.
+          sprite.setTexture('iceTile').setVisible(true).setAlpha(0);
+          this.tweens.add({ targets: sprite, alpha: 1, duration: 500 });
+          this.physics.world.enableBody(this.iceBodies[i], Phaser.Physics.Arcade.STATIC_BODY);
+        }
+      }
+      if (t.state === 'cracking') sprite.setX(t.x + Math.sin(t.timer * 0.2) * 1.5);
+      else sprite.setX(t.x);
+    });
+    this.ice = next;
+
+    // Jei daugiau nei pusė pėdų virš eketės, veikėja nebeišsilaiko ir smenga.
+    if (this.onLake() && overHole(this.ice, body.center.x) && body.bottom >= groundY - 2) {
+      body.checkCollision.down = false;
+    }
+    // Įkritusi į vandenį veikėja grįžta prie žibinto.
+    if (this.onLake() && body.bottom > groundY + 24) this.fallIntoLake();
+  }
+
+  private fallIntoLake(): void {
+    this.iceFalls++;
+    const { groundY } = this.level;
+    const splash = this.add.particles(this.player.x, groundY + 8, 'waterDrop', {
+      speed: { min: 120, max: 300 },
+      angle: { min: 230, max: 310 },
+      gravityY: 900,
+      lifespan: 700,
+      scale: { start: 1, end: 0.4 },
+      emitting: false,
+    }).setDepth(6);
+    splash.explode(18);
+    this.time.delayedCall(900, () => splash.destroy());
+    sfx.splash();
+    this.player.body.checkCollision.down = true;
+    this.respawn('Pliumpt! Ledas lūžo. Eik tik žaliais Grinčo pėdsakais!');
+  }
+
   private keyHintVisible(): boolean {
     const body = this.player.body;
     return nearGate(this.level.gate, this.level.groundY, { x: body.x, y: body.y, width: body.width, height: body.height });
@@ -490,13 +656,18 @@ export class GameScene extends Phaser.Scene {
 
   private hitByIcicle(): void {
     this.hits++;
+    this.respawn('Au! Pataikė varveklis. Grįžti prie žibinto.');
+  }
+
+  /** Grąžina veikėją prie paskutinio praeito žibinto. */
+  private respawn(message: string): void {
     this.invulnerableUntil = this.time.now + INVULNERABLE_MS;
     const x = respawnX(this.level.checkpoints, this.player.x);
     this.player.setPosition(x, this.level.groundY - 40);
     this.player.body.setVelocity(0, 0);
     this.cameras.main.shake(200, 0.008);
     this.tweens.add({ targets: this.player, alpha: 0.3, yoyo: true, repeat: 5, duration: 100, onComplete: () => this.player.setAlpha(1) });
-    this.statusText.setColor('#ff8787').setText('Au! Pataikė varveklis. Grįžti prie žibinto.');
+    this.statusText.setColor('#ff8787').setText(message);
     this.messageUntil = this.time.now + 1800;
   }
 
@@ -640,6 +811,28 @@ export class GameScene extends Phaser.Scene {
 
     g.fillStyle(0x222226).fillRect(0, 0, 5, 5);
     g.generateTexture('coalBit', 5, 5);
+    g.clear();
+
+    // Ežero ledo plytelė ir įskilusi plytelė.
+    g.fillStyle(0xbfe6ff).fillRect(0, 0, 48, 14);
+    g.fillStyle(0xffffff, 0.7).fillRect(0, 0, 48, 3);
+    g.lineStyle(1, 0x8cc7ef).strokeRect(0, 0, 48, 14);
+    g.generateTexture('iceTile', 48, 14);
+    g.lineStyle(2, 0x2a5d8a).beginPath().moveTo(6, 0).lineTo(16, 7).lineTo(12, 14).moveTo(16, 7).lineTo(30, 5).lineTo(38, 14).moveTo(30, 5).lineTo(44, 1).strokePath();
+    g.generateTexture('iceCracked', 48, 14);
+    g.clear();
+
+    // Žalias Grinčo pėdsakas: dvi pėdos su trimis nagais.
+    for (const [px, py] of [[10, 9], [28, 5]]) {
+      g.fillStyle(0x7bd442, 0.35).fillEllipse(px, py, 16, 10);
+      g.fillStyle(0x5fd12a).fillEllipse(px, py, 10, 6);
+      g.fillCircle(px + 6, py - 3, 1.8).fillCircle(px + 7, py, 1.8).fillCircle(px + 6, py + 3, 1.8);
+    }
+    g.generateTexture('footprint', 40, 14);
+    g.clear();
+
+    g.fillStyle(0x9fd4ff).fillCircle(3, 3, 3);
+    g.generateTexture('waterDrop', 6, 6);
     g.clear();
 
     // Rakto dalys (auksinės): kilpa, strypas, dantukai.

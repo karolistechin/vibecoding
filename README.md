@@ -18,7 +18,7 @@ npm run build    # paruošia dist/ aplanką talpinimui
 
 ## Kaip žaisti
 
-Tu esi elfė inžinierė **Bitutė**. Grinčas užpūtė kelrodę žvaigždę ir išslapstė 12 jos šukių. Bėk per lygį, šokinėk per kliūtis ir pasiek auksinę šukę lygio gale. Pusnys sulėtina, o virš galvos kabantys varvekliai nukrenta. Ant uolų tupi Grinčas ir mėto anglis: jų juodi dūmai kelioms sekundėms aptemdo ekraną, ir matosi tik Bitutės žibintuvėlio šviesa. Prieš šukę stovi užrakinti vartai: Grinčas paslėpė tris rakto dalis, jas reikia surasti. Patarimas: po varvekliais nestovėk! Žibintai lygyje yra patikros taškai.
+Tu esi elfė inžinierė **Bitutė**. Grinčas užpūtė kelrodę žvaigždę ir išslapstė 12 jos šukių. Bėk per lygį, šokinėk per kliūtis ir pasiek auksinę šukę lygio gale. Pusnys sulėtina, o virš galvos kabantys varvekliai nukrenta. Ant uolų tupi Grinčas ir mėto anglis: jų juodi dūmai kelioms sekundėms aptemdo ekraną, ir matosi tik Bitutės žibintuvėlio šviesa. Prieš šukę stovi užrakinti vartai: Grinčas paslėpė tris rakto dalis, jas reikia surasti. Už vartų yra užšalęs ežeras: ledas laiko tik ten, kur žaliuoja Grinčo pėdsakai. Patarimas: po varvekliais nestovėk! Žibintai lygyje yra patikros taškai.
 
 | Veiksmas | Klavišai |
 |---|---|
@@ -33,5 +33,6 @@ Tu esi elfė inžinierė **Bitutė**. Grinčas užpūtė kelrodę žvaigždę ir
 | 2 | Varvekliai | Kai veikėja priartėja, varveklis po uola sudreba ir po sekundės nukrenta. Pataikęs grąžina ją prie paskutinio žibinto. Sudužęs varveklis po kelių sekundžių atauga. |
 | 3 | Anglių lietus | Grinčas nuo uolų mėto anglis. Sudužusi anglis paleidžia juodus dūmus, ir arti esančiai veikėjai ekranas 4 s aptemsta, lieka tik jos žibintuvėlio šviesa. |
 | 5 | Išslapstytas raktas | Grinčas paslėpė tris rakto dalis. Vartai prieš šukę atsidaro tik surinkus visas tris (🗝 x / 3 dešiniajame kampe). Prie užrakintų vartų parodoma, ko trūksta. |
+| 6 | Pėdsakai ant ledo | Grinčas perbėga užšalusį ežerą ir palieka švytinčius žalius pėdsakus. Saugu šokinėti tik jais, kitur ledas įskyla ir lūžta, o įkritusi veikėja grįžta prie žibinto. |
 
 Išsamiau: [docs/isdaigos.md](docs/isdaigos.md).
