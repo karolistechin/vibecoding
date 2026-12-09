@@ -63,7 +63,59 @@ function noise(dur: number, vol: number, filterFreq: number, at = 0): void {
   src.start(a.currentTime + at);
 }
 
+let wind: { src: AudioBufferSourceNode; gain: GainNode } | null = null;
+
 export const sfx = {
+  /** Pūgos vėjas: ūžiantis triukšmas, kuris kartojasi, kol pūga nenurimsta. */
+  windStart(): void {
+    const a = audio();
+    if (!a || wind) return;
+    const len = a.sampleRate * 2;
+    const buf = a.createBuffer(1, len, a.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    const src = a.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+    const filter = a.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 500;
+    filter.Q.value = 0.8;
+    // Vėjas kaukia: filtro dažnis lėtai banguoja.
+    const lfo = a.createOscillator();
+    const lfoGain = a.createGain();
+    lfo.frequency.value = 0.3;
+    lfoGain.gain.value = 250;
+    lfo.connect(lfoGain).connect(filter.frequency);
+    lfo.start();
+    const gain = a.createGain();
+    gain.gain.setValueAtTime(0.0001, a.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.12, a.currentTime + 1.2);
+    src.connect(filter).connect(gain).connect(a.destination);
+    src.start();
+    src.onended = () => lfo.stop();
+    wind = { src, gain };
+  },
+  windStop(): void {
+    const a = audio();
+    if (!a || !wind) return;
+    const w = wind;
+    wind = null;
+    w.gain.gain.cancelScheduledValues(a.currentTime);
+    w.gain.gain.setValueAtTime(Math.max(0.0001, w.gain.gain.value), a.currentTime);
+    w.gain.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + 1.5);
+    w.src.stop(a.currentTime + 1.6);
+  },
+  /** Grinčas pučia pūgą. */
+  grinchBlow(): void {
+    noise(1.2, 0.3, 1200);
+    play([{ freq: 300, dur: 0.9, type: 'sawtooth', vol: 0.04, to: 140 }]);
+  },
+  /** Iš sniego išauga kauburys: duslus pūkštelėjimas. */
+  mound(): void {
+    noise(0.25, 0.25, 350);
+    play([{ freq: 140, dur: 0.2, vol: 0.08, to: 70 }]);
+  },
   /** Rakto dalis paimta: varpelio dzingtelėjimas. */
   keyPart(): void {
     play([

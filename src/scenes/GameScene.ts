@@ -55,6 +55,14 @@ import {
   touchShard,
   type ShardSpot,
 } from '../mechanics/fakeShards';
+import {
+  HEADWIND_MULTIPLIER,
+  blockedByMound,
+  createBlizzard,
+  moundGrowth,
+  updateBlizzard,
+  type BlizzardState,
+} from '../mechanics/blizzard';
 import { sfx } from '../audio/sfx';
 
 const RUN_SPEED = 260;
@@ -99,6 +107,19 @@ export class GameScene extends Phaser.Scene {
   private noteText!: Phaser.GameObjects.Text;
   private noteShownAt = -Infinity;
   private openNote: number | null = null;
+  private moundGroup!: Phaser.Physics.Arcade.StaticGroup;
+  private moundSprites = new Map<number, { img: Phaser.GameObjects.Image; zone: Phaser.GameObjects.Zone }>();
+  private blizzardFog!: Phaser.GameObjects.Rectangle;
+  private blizzardSnow!: Phaser.GameObjects.Particles.ParticleEmitter;
+  private blizzardGrinch!: Phaser.GameObjects.Image;
+  private grinchBlew = false;
+  /** Pūgos stiprumas ekrane (0..1), sklandžiai didėja ir mažėja. */
+  blizzardIntensity = 0;
+
+  /** 8 trukdis: pūga ir sniego kauburiai. Naudojama ir testuose. */
+  blizzard: BlizzardState = createBlizzard();
+  /** Ar veikėja dabar stovi atsirėmusi į kauburį. */
+  blockedByMound = false;
 
   /** 7 trukdis: šukės (viena tikra). Naudojama ir testuose. */
   shards: ShardSpot[] = [];
@@ -173,6 +194,7 @@ export class GameScene extends Phaser.Scene {
     this.createKeyAndGate();
     this.createLake();
     this.createShards();
+    this.createBlizzard();
     this.createGrinch();
     this.createDarkness();
 
@@ -209,7 +231,9 @@ export class GameScene extends Phaser.Scene {
     const right = this.cursors.right.isDown || this.keys.D.isDown;
     const jump = this.cursors.up.isDown || this.keys.W.isDown || this.keys.SPACE.isDown;
 
-    const speed = RUN_SPEED * this.speedMultiplier;
+    // Pūgoje vėjas pučia į veidą: į dešinę bėgti sunkiau.
+    const headwind = this.blizzard.active && right && !left ? HEADWIND_MULTIPLIER : 1;
+    const speed = RUN_SPEED * this.speedMultiplier * headwind;
     if (left) {
       body.setVelocityX(-speed);
       this.player.setFlipX(true);
@@ -228,6 +252,7 @@ export class GameScene extends Phaser.Scene {
     this.updateKeyAndGate();
     this.updateLake(this.game.loop.delta);
     this.updateShards();
+    this.updateBlizzardStorm(this.game.loop.delta);
 
     if (!this.shardCollected && this.time.now > this.messageUntil) {
       const shaking = this.icicles.some((ic) => ic.state === 'shaking');
@@ -236,6 +261,8 @@ export class GameScene extends Phaser.Scene {
       if (shaking) lines.push('⚠ Varveklis dreba!');
       if (this.player.x > this.level.shardSlots[0].x - 160) lines.push('✨ Kuri šukė tikra? Įsižiūrėk, kuri žiba. Netikra pavirs anglimi!');
       if (this.onLake()) lines.push('👣 Eik tik žaliais Grinčo pėdsakais!');
+      if (this.blockedByMound) lines.push('⬆ Šok per sniego kauburį!');
+      else if (this.blizzard.active) lines.push('🌨 Pūga! Peršok sniego kauburius!');
       if (this.darkness > 0) lines.push('💨 Juodi dūmai! Nieko nesimato...');
       else if (this.coals.length) lines.push('⚫ Grinčas mėto anglis!');
       let text = lines.join('   ');
@@ -554,6 +581,131 @@ export class GameScene extends Phaser.Scene {
     const missing = missingParts(this.keyState);
     const hints = this.level.keyParts.filter((p) => missing.includes(p.kind)).map((p) => `${KEY_PART_NAMES[p.kind]} (${p.hint})`);
     return `🔒 Vartai užrakinti! Trūksta: ${hints.join('; ')}.`;
+  }
+
+  private createBlizzard(): void {
+    const { width, height } = this.scale;
+    this.moundGroup = this.physics.add.staticGroup();
+    this.physics.add.collider(this.player, this.moundGroup);
+    // Balta migla per visą ekraną: pūgoje toli nesimato.
+    this.blizzardFog = this.add.rectangle(0, 0, width, height, 0xe8f2ff, 1).setOrigin(0, 0).setScrollFactor(0).setDepth(19).setAlpha(0);
+    // Įstrižai lekiantis tankus sniegas (iš dešinės, prieš vėją).
+    this.blizzardSnow = this.add
+      .particles(0, 0, 'flake', {
+        x: { min: width * 0.3, max: width + 40 },
+        y: { min: -60, max: height },
+        speedX: { min: -1100, max: -650 },
+        speedY: { min: 120, max: 260 },
+        scaleX: { min: 0.8, max: 1.6 },
+        scaleY: { min: 0.3, max: 0.7 },
+        alpha: { min: 0.5, max: 1 },
+        lifespan: 1400,
+        frequency: 10,
+        quantity: 3,
+        emitting: false,
+      })
+      .setScrollFactor(0)
+      .setDepth(18);
+    // Pūgos ruožo pradžioje stovi užpustyta rodyklė, kad pūga neužkluptų netikėtai.
+    const { from } = this.level.blizzard;
+    const gy = this.level.groundY;
+    const sign = this.add.graphics().setDepth(1);
+    sign.fillStyle(0x4a3b2a, 1).fillRect(from - 64, gy - 60, 6, 60);
+    sign.fillStyle(0x7a5a36, 1).fillRect(from - 92, gy - 64, 64, 24);
+    sign.fillStyle(0xffffff, 1).fillRoundedRect(from - 94, gy - 68, 68, 8, 4);
+    this.add.text(from - 60, gy - 52, 'PŪGA', { fontFamily: 'sans-serif', fontSize: '13px', color: '#ffffff', fontStyle: 'bold' }).setOrigin(0.5).setDepth(1);
+    this.blizzardGrinch = this.add.image(0, 0, 'grinch').setOrigin(0.5, 1).setDepth(21).setVisible(false);
+  }
+
+  /** Grinčas pasirodo pūgos ruožo pradžioje ir pučia pūgą Bitutei į veidą. */
+  private grinchStartsBlizzard(): void {
+    this.grinchBlew = true;
+    const gy = this.level.groundY;
+    const x = this.player.x + 260;
+    const g = this.blizzardGrinch.setPosition(x, gy).setFlipX(false).setVisible(true).setAlpha(1).setScale(1);
+    this.smokePuff(x, gy - 30, 6);
+    sfx.grinchBlow();
+    const shout = this.add
+      .text(x, gy - 100, 'Fiū-ū-ū! Tegul pusto!', { fontFamily: 'sans-serif', fontSize: '18px', color: '#7bd442', stroke: '#0b1630', strokeThickness: 4 })
+      .setOrigin(0.5)
+      .setDepth(22);
+    // Grinčas išpučia skruostus ir pučia sniegą.
+    this.tweens.add({ targets: g, scaleX: 1.15, scaleY: 0.92, yoyo: true, repeat: 3, duration: 220 });
+    const gust = this.add.particles(x - 20, gy - 50, 'flake', {
+      speedX: { min: -500, max: -250 },
+      speedY: { min: -40, max: 60 },
+      lifespan: 900,
+      scale: { start: 1.2, end: 0.3 },
+      frequency: 15,
+    }).setDepth(21);
+    this.time.delayedCall(1400, () => {
+      gust.stop();
+      this.smokePuff(g.x, gy - 30, 8);
+      g.setVisible(false);
+      this.tweens.add({ targets: shout, y: shout.y - 24, alpha: 0, duration: 600, onComplete: () => shout.destroy() });
+      this.time.delayedCall(1000, () => gust.destroy());
+    });
+  }
+
+  private updateBlizzardStorm(deltaMs: number): void {
+    const body = this.player.body;
+    const prev = this.blizzard;
+    this.blizzard = updateBlizzard(prev, this.level.blizzard, deltaMs, body.center.x);
+    const b = this.blizzard;
+
+    if (b.active && !prev.active) {
+      if (!this.grinchBlew) this.grinchStartsBlizzard();
+      sfx.windStart();
+      this.blizzardSnow.start();
+    } else if (!b.active && prev.active) {
+      sfx.windStop();
+      this.blizzardSnow.stop();
+    }
+    // Pūga įsismarkauja ir nurimsta palaipsniui.
+    const target = b.active ? 1 : 0;
+    this.blizzardIntensity = Phaser.Math.Clamp(this.blizzardIntensity + Math.sign(target - this.blizzardIntensity) * (deltaMs / 1500), 0, 1);
+    this.blizzardFog.setAlpha(0.38 * this.blizzardIntensity);
+
+    const gy = this.level.groundY;
+    const alive = new Set(b.mounds.map((m) => m.id));
+    // Kauburius, kuriuos vėjas nupūtė, pašaliname su sniego debesėliu.
+    for (const [id, m] of this.moundSprites) {
+      if (alive.has(id)) continue;
+      this.snowPuff(m.img.x, gy - 10, 10);
+      this.tweens.add({ targets: m.img, alpha: 0, scaleY: 0, duration: 300, onComplete: () => m.img.destroy() });
+      this.moundGroup.remove(m.zone, true, true);
+      this.moundSprites.delete(id);
+    }
+    for (const m of b.mounds) {
+      let entry = this.moundSprites.get(m.id);
+      if (!entry) {
+        const img = this.add.image(m.x, gy + 2, 'mound').setOrigin(0.5, 1).setDepth(5);
+        // Kietas kūnas siauresnis už piešinį, nes kauburys apvalus.
+        const zone = this.add.zone(m.x, gy - m.height / 2, m.width * 0.75, m.height);
+        this.moundGroup.add(zone);
+        entry = { img, zone };
+        this.moundSprites.set(m.id, entry);
+        this.snowPuff(m.x, gy - 6, 12);
+        sfx.mound();
+      }
+      entry.img.setDisplaySize(m.width, Math.max(2, m.height * moundGrowth(m) + 2));
+    }
+
+    this.blockedByMound =
+      body.blocked.down && blockedByMound(b.mounds, body.x, body.right, body.bottom, gy) && (body.blocked.left || body.blocked.right);
+  }
+
+  private snowPuff(x: number, y: number, count: number): void {
+    const puff = this.add.particles(x, y, 'flake', {
+      speed: { min: 40, max: 160 },
+      angle: { min: 200, max: 340 },
+      gravityY: 300,
+      lifespan: 700,
+      scale: { start: 1.4, end: 0.2 },
+      emitting: false,
+    }).setDepth(6);
+    puff.explode(count);
+    this.time.delayedCall(900, () => puff.destroy());
   }
 
   private createGrinch(): void {
@@ -1022,6 +1174,13 @@ export class GameScene extends Phaser.Scene {
     g.fillStyle(0x2b2f3a).fillRect(0, 0, 28, 6).fillRect(0, 110, 28, 6).fillRect(0, 234, 28, 6);
     g.fillStyle(0x4d5566).fillRect(2, 0, 5, 240).fillRect(11, 0, 5, 240).fillRect(20, 0, 5, 240);
     g.generateTexture('gate', 28, 240);
+    g.clear();
+
+    // Sniego kauburys: apvalus baltas kalnelis su melsvu šešėliu.
+    g.fillStyle(0xb9d3ee).fillEllipse(48, 60, 96, 116);
+    g.fillStyle(0xffffff).fillEllipse(44, 60, 86, 108);
+    g.fillStyle(0xeaf4ff).fillEllipse(30, 22, 26, 12);
+    g.generateTexture('mound', 96, 60);
     g.clear();
 
     // Dūmai: minkštas tamsus debesėlis.
