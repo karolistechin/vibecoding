@@ -67,6 +67,7 @@ import { sfx } from '../audio/sfx';
 import type { LevelFeature } from './zones/LevelFeature';
 import { FogZone } from './zones/FogZone';
 import { BatCave } from './zones/BatCave';
+import { IceForest } from './zones/IceForest';
 
 const RUN_SPEED = 260;
 const JUMP_SPEED = 620;
@@ -211,7 +212,7 @@ export class GameScene extends Phaser.Scene {
     this.createShards();
     this.createBlizzard();
     this.createGrinch();
-    this.features.push(new FogZone(this), new BatCave(this));
+    this.features.push(new FogZone(this), new BatCave(this), new IceForest(this));
     this.createDarkness();
 
     this.cameras.main.startFollow(this.player, true, 0.1, 0.1);

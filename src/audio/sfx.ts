@@ -212,4 +212,18 @@ export const sfx = {
     play([{ freq: 3200, dur: 0.12, type: 'sine', vol: 0.05, to: 4200 }]);
     for (let i = 0; i < 6; i++) noise(0.03, 0.1, 1500, i * 0.07);
   },
+  /** Eglė stingsta į ledą: kylantis krištolinis skambesys. */
+  freeze(): void {
+    play([1200, 1500, 1800, 2400].map((f, i) => ({ freq: f, at: i * 0.12, dur: 0.25, type: 'sine' as const, vol: 0.06 })));
+  },
+  /** Ledo adatos išlekia: švilpesys. */
+  needles(): void {
+    noise(0.15, 0.2, 5000);
+    play([{ freq: 2000, dur: 0.3, type: 'triangle', vol: 0.06, to: 800 }]);
+  },
+  /** Adata pataikė. */
+  needleHit(): void {
+    noise(0.12, 0.3, 4000);
+    play([{ freq: 900, dur: 0.2, type: 'square', vol: 0.06, to: 300 }]);
+  },
 };
