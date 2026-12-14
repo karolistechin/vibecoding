@@ -4,6 +4,7 @@ import type { Point } from '../mechanics/coal';
 import type { GateConfig, KeyPartConfig } from '../mechanics/keyGate';
 import type { LakeConfig } from '../mechanics/thinIce';
 import type { BlizzardConfig } from '../mechanics/blizzard';
+import type { FogConfig } from '../mechanics/greenFog';
 
 /**
  * Lygio duomenys atskirai nuo kodo, kad Grinčo išdaigas būtų
@@ -31,24 +32,29 @@ export interface LevelData {
   lake: LakeConfig;
   /** 8 trukdis: pūgos ruožas tarp ežero ir šukių, kur išauga sniego kauburiai. */
   blizzard: BlizzardConfig;
+  /** 9 trukdis: žalio rūko ruožas su plyšiais, iš kurių kyla rūkas. */
+  fog: FogConfig;
   /** 7 trukdis: šukių vietos. Viena (atsitiktinė) tikra, kitos Grinčo netikros. */
   shardSlots: Point[];
   /** 7 trukdis: Grinčo rašteliai, pasirodantys prie netikrų šukių. */
   grinchNotes: string[];
 }
 
+/** Kur prasideda lygio pabaiga su šukėmis (už visų trukdžių ruožų). */
+const END = 5650;
+
 export const level1: LevelData = {
   name: '1. Slidus krantas',
-  width: 5200,
+  width: END + 440,
   groundY: 480,
   playerStart: { x: 80, y: 400 },
   platforms: [
     { x: 700, y: 380, width: 180, height: 20 },
     { x: 1000, y: 300, width: 160, height: 20 },
     { x: 1650, y: 360, width: 200, height: 20 },
-    // Už ežero ir pūgos: laipteliai iki aukštai padėtų šukių (7 trukdis).
-    { x: 4820, y: 370, width: 120, height: 20 },
-    { x: 4980, y: 290, width: 120, height: 20 },
+    // Lygio gale: laipteliai iki aukštai padėtų šukių (7 trukdis).
+    { x: END + 60, y: 370, width: 120, height: 20 },
+    { x: END + 220, y: 290, width: 120, height: 20 },
   ],
   // Pusnys guli ant žemės: y = groundY - height.
   snowdrifts: [
@@ -75,7 +81,7 @@ export const level1: LevelData = {
     { x: 2130, y: 150, length: 50 },
     { x: 2190, y: 150, length: 36 },
   ],
-  checkpoints: [80, 1000, 1900, 2400, 3360],
+  checkpoints: [80, 1000, 1900, 2400, 3360, 4760],
   // Grinčas stovi ant uolų sniego kepurių (y = uolos viršus - 6).
   grinchPerches: [
     { x: 600, y: 84 },
@@ -93,12 +99,23 @@ export const level1: LevelData = {
   lake: { x: 2480, tileWidth: 48, pattern: '..GG...G..GG..G..' },
   // 8 trukdis: už ežero Grinčas sukelia pūgą. Prieš ją žibintas 3360.
   blizzard: { from: 3420, to: 4700 },
-  // 7 trukdis: keturios šukės, tik viena tikra (už pūgos ruožo).
+  // 9 trukdis: už pūgos Grinčas leidžia žalią rūką iš trijų plyšių.
+  // Plyšiai pučia paeiliui, tarp jų yra saugios vietos palaukti.
+  fog: {
+    from: 4850,
+    to: 5550,
+    vents: [
+      { x: 4980, phase: 0 },
+      { x: 5220, phase: -1200 },
+      { x: 5460, phase: -2400 },
+    ],
+  },
+  // 7 trukdis: keturios šukės, tik viena tikra (lygio gale).
   shardSlots: [
-    { x: 4760, y: 420 },
-    { x: 4880, y: 330 },
-    { x: 5040, y: 250 },
-    { x: 5140, y: 420 },
+    { x: END, y: 420 },
+    { x: END + 120, y: 330 },
+    { x: END + 280, y: 250 },
+    { x: END + 380, y: 420 },
   ],
   // Rašteliai tik užsimena apie tai, kas nutiko prieš 50 metų. Visa tiesa paaiškės vėliau.
   grinchNotes: [

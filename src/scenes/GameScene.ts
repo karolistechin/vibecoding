@@ -64,6 +64,8 @@ import {
   type BlizzardState,
 } from '../mechanics/blizzard';
 import { sfx } from '../audio/sfx';
+import type { LevelFeature } from './zones/LevelFeature';
+import { FogZone } from './zones/FogZone';
 
 const RUN_SPEED = 260;
 const JUMP_SPEED = 620;
@@ -75,15 +77,21 @@ const FIRST_THROW_MS = 2500;
 const LAMP_RADIUS = 90;
 
 export class GameScene extends Phaser.Scene {
-  private level: LevelData = level1;
-  private player!: Phaser.Types.Physics.Arcade.SpriteWithDynamicBody;
+  level: LevelData = level1;
+  player!: Phaser.Types.Physics.Arcade.SpriteWithDynamicBody;
   private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
   private keys!: Record<'A' | 'D' | 'W' | 'SPACE', Phaser.Input.Keyboard.Key>;
   private statusText!: Phaser.GameObjects.Text;
   private shardCollected = false;
   private iciclesSprites: Phaser.GameObjects.Image[] = [];
   private messageUntil = 0;
-  private invulnerableUntil = 0;
+  invulnerableUntil = 0;
+  /** Iki kada veikėja nevaldoma (atstumta, atsakinėja į mįslę). */
+  controlLockUntil = 0;
+  /** Kiek kartų Grinčo burtai grąžino veikėją į pradžią. */
+  teleports = 0;
+  /** 9–13 trukdžių zonos (kiekviena savo faile). */
+  private features: LevelFeature[] = [];
   private grinch!: Phaser.GameObjects.Image;
   private grinchPerch: Point | null = null;
   private throwTimer = THROW_INTERVAL_MS - FIRST_THROW_MS;
@@ -196,6 +204,7 @@ export class GameScene extends Phaser.Scene {
     this.createShards();
     this.createBlizzard();
     this.createGrinch();
+    this.features.push(new FogZone(this));
     this.createDarkness();
 
     this.cameras.main.startFollow(this.player, true, 0.1, 0.1);
@@ -234,7 +243,10 @@ export class GameScene extends Phaser.Scene {
     // Pūgoje vėjas pučia į veidą: į dešinę bėgti sunkiau.
     const headwind = this.blizzard.active && right && !left ? HEADWIND_MULTIPLIER : 1;
     const speed = RUN_SPEED * this.speedMultiplier * headwind;
-    if (left) {
+    const locked = this.time.now < this.controlLockUntil;
+    if (locked) {
+      // Atstumta ar atsakinėjanti veikėja kelias akimirkas nevaldoma.
+    } else if (left) {
       body.setVelocityX(-speed);
       this.player.setFlipX(true);
     } else if (right) {
@@ -245,7 +257,7 @@ export class GameScene extends Phaser.Scene {
     }
 
     // Šuolis pusnyje nesulėtinamas, kad iš jos visada būtų galima išlipti.
-    if (jump && body.blocked.down) body.setVelocityY(-JUMP_SPEED);
+    if (jump && body.blocked.down && !locked) body.setVelocityY(-JUMP_SPEED);
 
     this.updateIcicles(this.game.loop.delta);
     this.updateCoalRain(this.game.loop.delta);
@@ -253,6 +265,7 @@ export class GameScene extends Phaser.Scene {
     this.updateLake(this.game.loop.delta);
     this.updateShards();
     this.updateBlizzardStorm(this.game.loop.delta);
+    for (const f of this.features) f.update(this.game.loop.delta);
 
     if (!this.shardCollected && this.time.now > this.messageUntil) {
       const shaking = this.icicles.some((ic) => ic.state === 'shaking');
@@ -263,6 +276,10 @@ export class GameScene extends Phaser.Scene {
       if (this.onLake()) lines.push('👣 Eik tik žaliais Grinčo pėdsakais!');
       if (this.blockedByMound) lines.push('⬆ Šok per sniego kauburį!');
       else if (this.blizzard.active) lines.push('🌨 Pūga! Peršok sniego kauburius!');
+      for (const f of this.features) {
+        const line = f.status();
+        if (line) lines.push(line);
+      }
       if (this.darkness > 0) lines.push('💨 Juodi dūmai! Nieko nesimato...');
       else if (this.coals.length) lines.push('⚫ Grinčas mėto anglis!');
       let text = lines.join('   ');
@@ -828,8 +845,40 @@ export class GameScene extends Phaser.Scene {
     this.respawn('Au! Pataikė varveklis. Grįžti prie žibinto.');
   }
 
+  /** Trumpam parodo pranešimą ekrano viršuje. */
+  say(text: string, color = '#bfe3ff', ms = 1800): void {
+    this.statusText.setColor(color).setText(text);
+    this.messageUntil = this.time.now + ms;
+  }
+
+  /** Grinčo burtai: veikėja nunešama į pačią žaidimo pradžią. Surinkti daiktai lieka. */
+  teleportToStart(message: string): void {
+    this.teleports++;
+    this.invulnerableUntil = this.time.now + INVULNERABLE_MS;
+    const s = this.level.playerStart;
+    const from = { x: this.player.x, y: this.player.y };
+    const swirl = this.add.particles(from.x, from.y, 'sparkle', {
+      speed: { min: 60, max: 200 },
+      lifespan: 900,
+      scale: { start: 1.6, end: 0 },
+      tint: 0x7bd442,
+      emitting: false,
+    }).setDepth(22);
+    swirl.explode(30);
+    this.time.delayedCall(1000, () => swirl.destroy());
+    sfx.teleport();
+    this.player.setPosition(s.x, this.level.groundY - 40);
+    this.player.body.setVelocity(0, 0);
+    this.player.body.checkCollision.down = true;
+    const cam = this.cameras.main;
+    cam.flash(500, 123, 212, 66);
+    cam.centerOn(s.x, cam.midPoint.y);
+    this.tweens.add({ targets: this.player, alpha: 0.3, yoyo: true, repeat: 5, duration: 100, onComplete: () => this.player.setAlpha(1) });
+    this.say(message, '#9cf06b', 3200);
+  }
+
   /** Grąžina veikėją prie paskutinio praeito žibinto. */
-  private respawn(message: string): void {
+  respawn(message: string): void {
     this.invulnerableUntil = this.time.now + INVULNERABLE_MS;
     const x = respawnX(this.level.checkpoints, this.player.x);
     this.player.setPosition(x, this.level.groundY - 40);

@@ -170,4 +170,20 @@ export const sfx = {
   shard(): void {
     play([523, 659, 784, 1047, 1319].map((f, i) => ({ freq: f, at: i * 0.09, dur: 0.6, type: 'triangle' as const, vol: 0.1 })));
   },
+  /** Grinčo burtai neša į pradžią: kylantis stebuklingas švilpesys. */
+  teleport(): void {
+    play([
+      { freq: 300, dur: 0.6, type: 'sine', vol: 0.12, to: 1400 },
+      { freq: 450, at: 0.1, dur: 0.5, type: 'triangle', vol: 0.08, to: 1800 },
+    ]);
+    noise(0.5, 0.1, 2500);
+  },
+  /** Žalias rūkas sutirštėja: šnypštimas. */
+  fogHiss(): void {
+    noise(0.7, 0.12, 1800);
+  },
+  /** Grinčo kikenimas: trys trumpi kreivi garsai. */
+  grinchLaugh(): void {
+    play([0, 0.14, 0.28].map((at, i) => ({ freq: 420 - i * 40, at, dur: 0.11, type: 'square' as const, vol: 0.05, to: 300 - i * 30 })));
+  },
 };
