@@ -18,12 +18,14 @@ npm run build    # paruošia dist/ aplanką talpinimui
 
 ## Kaip žaisti
 
-Tu esi elfė inžinierė **Bitutė**. Grinčas užpūtė kelrodę žvaigždę ir išslapstė 12 jos šukių. Bėk per lygį, šokinėk per kliūtis ir lygio gale surask tikrąją auksinę šukę. Pusnys sulėtina, o virš galvos kabantys varvekliai nukrenta. Ant uolų tupi Grinčas ir mėto anglis: jų juodi dūmai kelioms sekundėms aptemdo ekraną, ir matosi tik Bitutės žibintuvėlio šviesa. Prieš šukę stovi užrakinti vartai: Grinčas paslėpė tris rakto dalis, jas reikia surasti. Už vartų yra užšalęs ežeras: ledas laiko tik ten, kur žaliuoja Grinčo pėdsakai. Už ežero Grinčas sukelia pūgą: ūžia vėjas, nieko nesimato, o ant kelio išauga sniego kauburiai, kuriuos reikia peršokti. Lygio gale Grinčas sumaišė šukes: tikra žiba, o netikra pavirsta anglimi ir palieka raštelį su užuomina apie tai, kas nutiko prieš 50 metų. Patarimas: po varvekliais nestovėk! Žibintai lygyje yra patikros taškai.
+Tu esi elfė inžinierė **Bitutė**. Grinčas užpūtė kelrodę žvaigždę ir išslapstė 12 jos šukių. Bėk per lygį, šokinėk per kliūtis ir lygio gale surask tikrąją auksinę šukę. Pusnys sulėtina, o virš galvos kabantys varvekliai nukrenta. Ant uolų tupi Grinčas ir mėto anglis: jų juodi dūmai kelioms sekundėms aptemdo ekraną, ir matosi tik Bitutės žibintuvėlio šviesa. Prieš šukę stovi užrakinti vartai: Grinčas paslėpė tris rakto dalis, jas reikia surasti. Už vartų yra užšalęs ežeras: ledas laiko tik ten, kur žaliuoja Grinčo pėdsakai. Už ežero Grinčas sukelia pūgą: ūžia vėjas, nieko nesimato, o ant kelio išauga sniego kauburiai, kuriuos reikia peršokti. Už pūgos iš plyšių kyla žalias rūkas: įėjus į tirštą rūką Grinčo burtai nuneša į pačią pradžią, todėl lauk, kol plyšys nurims. Tamsioje oloje kelią saugo šikšnosparniai: prie įėjimo pasiimk žibintą, jis dega 9 sekundes, o jo šviesa šikšnosparnius nubaido. Užkerėtame miške eglės sustingsta į ledą ir šaudo ledo adatas: kai eglė pabąla, šok. Sniego senis užduos klausimą apie Kalėdas: atsakyk teisingai, nes neteisingas atsakymas grąžina į pradžią. Pakeliui rink saldainius (taškus): pikti pingvinai stumdys tave, kol neatiduosi jiems dovanos (dalies taškų). Lygio gale Grinčas sumaišė šukes: tikra žiba, o netikra pavirsta anglimi ir palieka raštelį su užuomina apie tai, kas nutiko prieš 50 metų. Patarimas: po varvekliais nestovėk! Žibintai lygyje yra patikros taškai.
 
 | Veiksmas | Klavišai |
 |---|---|
 | Bėgti | ← → arba A D |
 | Šokti | ↑, W arba tarpas |
+| Atsakyti sniego seniui | 1, 2, 3 (arba spustelėti atsakymą) |
+| Duoti dovaną pingvinams | G (arba spustelėti mygtuką) |
 
 ## Grinčo trukdžiai
 
@@ -36,5 +38,10 @@ Tu esi elfė inžinierė **Bitutė**. Grinčas užpūtė kelrodę žvaigždę ir
 | 6 | Pėdsakai ant ledo | Grinčas perbėga užšalusį ežerą ir palieka švytinčius žalius pėdsakus. Saugu šokinėti tik jais, kitur ledas įskyla ir lūžta, o įkritusi veikėja grįžta prie žibinto. |
 | 7 | Sumaišytos šukės | Lygio gale keturios šukės, tikra tik viena (kas kartą kitoje vietoje, ji žiba). Netikra pavirsta anglimi, o šalia pasirodo Grinčo raštelis su užuomina apie įvykį prieš 50 metų. |
 | 8 | Pūga | Už ežero Grinčas sukelia pūgą: balta migla, tankus sniegas, vėjas į veidą (bėgama lėčiau). Priešais Bitutę vis išauga sniego kauburiai, per kuriuos reikia peršokti. |
+| 9 | Žalias rūkas | Iš plyšių paeiliui kyla žalias rūkas. Patekus į tirštą rūką veikėja nunešama į žaidimo pradžią (surinkti daiktai lieka). |
+| 10 | Šviesos bijantys šikšnosparniai | Tamsioje oloje šikšnosparniai atstumia veikėją atgal. Prie įėjimo paimtas žibintas dega 9 s, ir jo šviesa juos nubaido. |
+| 11 | Ledo kerai | Užkerėtos eglės, veikėjai praeinant, sustingsta į ledą ir į abi puses paleidžia ledo adatas, kurias reikia peršokti. |
+| 12 | Sargas su mįsle | Sniego senis užtveria kelią ir užduoda klausimą apie Kalėdas. Teisingai atsakius pasitraukia, neteisingai atsakius veikėja grąžinama į pradžią. |
+| 13 | Pikti pingvinai | Pingvinai čiuožia ir stumdo veikėją, kol ji neatiduoda dovanos: 30 % saldainiais surinktų taškų. |
 
 Išsamiau: [docs/isdaigos.md](docs/isdaigos.md).
