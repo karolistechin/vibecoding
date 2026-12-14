@@ -223,7 +223,7 @@ export class GameScene extends Phaser.Scene {
     this.cameras.main.startFollow(this.player, true, 0.1, 0.1);
 
     this.add
-      .text(16, 14, `${this.level.name}   ← → / A D: bėgti   ↑ / W / tarpas: šokti   Saugokis varveklių ir anglių!`, {
+      .text(16, 14, `${this.level.name}   ← → / A D: bėgti   ↑ / W / tarpas: šokti   1 2 3: atsakyti   G: dovana`, {
         fontFamily: 'sans-serif',
         fontSize: '16px',
         color: '#ffffff',

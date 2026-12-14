@@ -97,7 +97,7 @@ export class IceForest implements LevelFeature {
     });
     for (const n of r.fired) {
       this.needles.push(n);
-      this.needleSprites.push(s.add.image(n.x, n.y, 'needle').setDepth(6).setFlipX(n.vx < 0));
+      this.needleSprites.push(s.add.image(n.x, n.y, 'needle').setDepth(6).setFlipX(n.vx < 0).setScale(1.3));
     }
 
     // Adatos skrenda; nuskridusios savo atstumą ištirpsta.
