@@ -186,4 +186,30 @@ export const sfx = {
   grinchLaugh(): void {
     play([0, 0.14, 0.28].map((at, i) => ({ freq: 420 - i * 40, at, dur: 0.11, type: 'square' as const, vol: 0.05, to: 300 - i * 30 })));
   },
+  /** Žibintas įžiebiamas: šiltas dzingtelėjimas ir liepsnos šnypštelėjimas. */
+  lanternLight(): void {
+    noise(0.25, 0.12, 3000);
+    play([
+      { freq: 880, dur: 0.3, type: 'triangle', vol: 0.1 },
+      { freq: 1320, at: 0.1, dur: 0.4, type: 'triangle', vol: 0.08 },
+    ]);
+  },
+  /** Žibintas užgęsta: krentantis tonas. */
+  lanternOut(): void {
+    noise(0.3, 0.1, 900);
+    play([{ freq: 600, dur: 0.6, type: 'sine', vol: 0.1, to: 150 }]);
+  },
+  /** Šikšnosparnis puola: aukštas cypimas ir sparnų plasnojimas. */
+  batScreech(): void {
+    play([
+      { freq: 2600, dur: 0.08, type: 'square', vol: 0.04, to: 3400 },
+      { freq: 2900, at: 0.1, dur: 0.08, type: 'square', vol: 0.04, to: 3600 },
+    ]);
+    for (let i = 0; i < 4; i++) noise(0.04, 0.15, 1500, i * 0.06);
+  },
+  /** Išsigandęs šikšnosparnis nuskrenda. */
+  batFlee(): void {
+    play([{ freq: 3200, dur: 0.12, type: 'sine', vol: 0.05, to: 4200 }]);
+    for (let i = 0; i < 6; i++) noise(0.03, 0.1, 1500, i * 0.07);
+  },
 };

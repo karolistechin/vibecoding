@@ -5,6 +5,7 @@ import type { GateConfig, KeyPartConfig } from '../mechanics/keyGate';
 import type { LakeConfig } from '../mechanics/thinIce';
 import type { BlizzardConfig } from '../mechanics/blizzard';
 import type { FogConfig } from '../mechanics/greenFog';
+import type { BatCaveConfig } from '../mechanics/bats';
 
 /**
  * Lygio duomenys atskirai nuo kodo, kad Grinčo išdaigas būtų
@@ -34,6 +35,8 @@ export interface LevelData {
   blizzard: BlizzardConfig;
   /** 9 trukdis: žalio rūko ruožas su plyšiais, iš kurių kyla rūkas. */
   fog: FogConfig;
+  /** 10 trukdis: ola su šviesos bijančiais šikšnosparniais. */
+  cave: BatCaveConfig;
   /** 7 trukdis: šukių vietos. Viena (atsitiktinė) tikra, kitos Grinčo netikros. */
   shardSlots: Point[];
   /** 7 trukdis: Grinčo rašteliai, pasirodantys prie netikrų šukių. */
@@ -41,7 +44,7 @@ export interface LevelData {
 }
 
 /** Kur prasideda lygio pabaiga su šukėmis (už visų trukdžių ruožų). */
-const END = 5650;
+const END = 6800;
 
 export const level1: LevelData = {
   name: '1. Slidus krantas',
@@ -81,7 +84,7 @@ export const level1: LevelData = {
     { x: 2130, y: 150, length: 50 },
     { x: 2190, y: 150, length: 36 },
   ],
-  checkpoints: [80, 1000, 1900, 2400, 3360, 4760],
+  checkpoints: [80, 1000, 1900, 2400, 3360, 4760, 5650],
   // Grinčas stovi ant uolų sniego kepurių (y = uolos viršus - 6).
   grinchPerches: [
     { x: 600, y: 84 },
@@ -108,6 +111,17 @@ export const level1: LevelData = {
       { x: 4980, phase: 0 },
       { x: 5220, phase: -1200 },
       { x: 5460, phase: -2400 },
+    ],
+  },
+  // 10 trukdis: tamsi ola, kurioje kelią saugo šikšnosparniai. Prie įėjimo kabo žibintai.
+  cave: {
+    from: 5760,
+    to: 6700,
+    lanternX: 5705,
+    bats: [
+      { x: 5980, y: 300 },
+      { x: 6240, y: 290 },
+      { x: 6500, y: 305 },
     ],
   },
   // 7 trukdis: keturios šukės, tik viena tikra (lygio gale).

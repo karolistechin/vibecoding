@@ -66,6 +66,7 @@ import {
 import { sfx } from '../audio/sfx';
 import type { LevelFeature } from './zones/LevelFeature';
 import { FogZone } from './zones/FogZone';
+import { BatCave } from './zones/BatCave';
 
 const RUN_SPEED = 260;
 const JUMP_SPEED = 620;
@@ -75,6 +76,8 @@ const INVULNERABLE_MS = 1200;
 const FIRST_THROW_MS = 2500;
 /** Bitutės galvos žibintuvėlio šviesos spindulys tamsoje. */
 const LAMP_RADIUS = 90;
+/** Nešamo žibinto šviesos spindulys (10 trukdis). */
+export const LANTERN_GLOW = 190;
 
 export class GameScene extends Phaser.Scene {
   level: LevelData = level1;
@@ -148,6 +151,10 @@ export class GameScene extends Phaser.Scene {
   darkElapsed = DARK_TOTAL_MS;
   /** Dabartinis ekrano tamsumas (0..1). Naudojama ir testuose. */
   darkness = 0;
+  /** Olos tamsa (0..1), 10 trukdis. */
+  caveDarkness = 0;
+  /** Ar Bitutė neša degantį žibintą (didesnis šviesos ratas tamsoje). */
+  lanternLit = false;
   /** Kiek anglių jau sudužo. */
   coalsShattered = 0;
 
@@ -204,7 +211,7 @@ export class GameScene extends Phaser.Scene {
     this.createShards();
     this.createBlizzard();
     this.createGrinch();
-    this.features.push(new FogZone(this));
+    this.features.push(new FogZone(this), new BatCave(this));
     this.createDarkness();
 
     this.cameras.main.startFollow(this.player, true, 0.1, 0.1);
@@ -829,15 +836,17 @@ export class GameScene extends Phaser.Scene {
 
   /** Juoda uždanga per visą ekraną su šviesos ratu aplink Bitutę (jos galvos žibintuvėlis). */
   private drawDarkness(): void {
-    if (this.darkness <= 0) {
+    const dark = Math.max(this.darkness, this.caveDarkness);
+    if (dark <= 0) {
       this.darkRT.setVisible(false);
       return;
     }
     const cam = this.cameras.main;
     const sx = this.player.x - cam.worldView.x;
     const sy = this.player.y - cam.worldView.y;
-    this.darkRT.setVisible(true).clear().fill(0x050505, this.darkness);
+    this.darkRT.setVisible(true).clear().fill(0x050505, dark);
     this.darkRT.erase('lamp', sx - LAMP_RADIUS, sy - LAMP_RADIUS);
+    if (this.lanternLit) this.darkRT.erase('lanternGlow', sx - LANTERN_GLOW, sy - LANTERN_GLOW - 10);
   }
 
   private hitByIcicle(): void {
@@ -1249,5 +1258,17 @@ export class GameScene extends Phaser.Scene {
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, d, d);
     lamp.refresh();
+
+    // Žibinto šviesa: didesnis ir šiltesnis ratas.
+    const d2 = LANTERN_GLOW * 2;
+    const glow = this.textures.createCanvas('lanternGlow', d2, d2)!;
+    const c2 = glow.getContext();
+    const g2 = c2.createRadialGradient(LANTERN_GLOW, LANTERN_GLOW, 0, LANTERN_GLOW, LANTERN_GLOW, LANTERN_GLOW);
+    g2.addColorStop(0, 'rgba(255,255,255,1)');
+    g2.addColorStop(0.6, 'rgba(255,255,255,0.8)');
+    g2.addColorStop(1, 'rgba(255,255,255,0)');
+    c2.fillStyle = g2;
+    c2.fillRect(0, 0, d2, d2);
+    glow.refresh();
   }
 }
