@@ -226,4 +226,22 @@ export const sfx = {
     noise(0.12, 0.3, 4000);
     play([{ freq: 900, dur: 0.2, type: 'square', vol: 0.06, to: 300 }]);
   },
+  /** Sniego senis užduoda klausimą: du klausiami tonai. */
+  riddle(): void {
+    play([
+      { freq: 523, dur: 0.18, type: 'triangle', vol: 0.1 },
+      { freq: 698, at: 0.18, dur: 0.3, type: 'triangle', vol: 0.1 },
+    ]);
+  },
+  /** Teisingas atsakymas: linksmi varpeliai. */
+  correct(): void {
+    play([784, 988, 1175, 1568, 1175, 1568].map((f, i) => ({ freq: f, at: i * 0.08, dur: 0.3, type: 'triangle' as const, vol: 0.09 })));
+  },
+  /** Neteisingas atsakymas: žemyn krentantis „bū-bū“. */
+  wrong(): void {
+    play([
+      { freq: 330, dur: 0.25, type: 'square', vol: 0.06, to: 300 },
+      { freq: 260, at: 0.25, dur: 0.45, type: 'square', vol: 0.06, to: 180 },
+    ]);
+  },
 };

@@ -40,6 +40,8 @@ export interface LevelData {
   cave: BatCaveConfig;
   /** 11 trukdis: užkerėtas eglių miškas. */
   forest: ForestConfig;
+  /** 12 trukdis: sniego senis sargas su mįsle (jo vidurio x). */
+  snowmanX: number;
   /** 7 trukdis: šukių vietos. Viena (atsitiktinė) tikra, kitos Grinčo netikros. */
   shardSlots: Point[];
   /** 7 trukdis: Grinčo rašteliai, pasirodantys prie netikrų šukių. */
@@ -47,7 +49,7 @@ export interface LevelData {
 }
 
 /** Kur prasideda lygio pabaiga su šukėmis (už visų trukdžių ruožų). */
-const END = 7840;
+const END = 8400;
 
 export const level1: LevelData = {
   name: '1. Slidus krantas',
@@ -87,7 +89,7 @@ export const level1: LevelData = {
     { x: 2130, y: 150, length: 50 },
     { x: 2190, y: 150, length: 36 },
   ],
-  checkpoints: [80, 1000, 1900, 2400, 3360, 4760, 5650, 6740],
+  checkpoints: [80, 1000, 1900, 2400, 3360, 4760, 5650, 6740, 8000],
   // Grinčas stovi ant uolų sniego kepurių (y = uolos viršus - 6).
   grinchPerches: [
     { x: 600, y: 84 },
@@ -129,6 +131,8 @@ export const level1: LevelData = {
   },
   // 11 trukdis: Grinčo užkerėtas eglių miškas. Eglės sustingsta ir šaudo ledo adatas.
   forest: { from: 6860, to: 7760, firs: [7000, 7330, 7660] },
+  // 12 trukdis: už miško kelią užtveria sniego senis su mįsle.
+  snowmanX: 8160,
   // 7 trukdis: keturios šukės, tik viena tikra (lygio gale).
   shardSlots: [
     { x: END, y: 420 },
