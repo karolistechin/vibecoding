@@ -244,4 +244,26 @@ export const sfx = {
       { freq: 260, at: 0.25, dur: 0.45, type: 'square', vol: 0.06, to: 180 },
     ]);
   },
+  /** Saldainis paimtas: trumpas „dzin“. */
+  candy(): void {
+    play([
+      { freq: 1568, dur: 0.12, type: 'triangle', vol: 0.08 },
+      { freq: 2093, at: 0.06, dur: 0.15, type: 'triangle', vol: 0.06 },
+    ]);
+  },
+  /** Pingvinai supyko: piktas kvarksėjimas. */
+  penguinAngry(): void {
+    for (let i = 0; i < 3; i++) play([{ freq: 520, at: i * 0.16, dur: 0.12, type: 'sawtooth', vol: 0.05, to: 380 }]);
+  },
+  /** Pingvinas stumteli: minkštas „bumpt“ ir kvarktelėjimas. */
+  penguinBump(): void {
+    play([
+      { freq: 180, dur: 0.12, vol: 0.12, to: 90 },
+      { freq: 600, at: 0.08, dur: 0.12, type: 'sawtooth', vol: 0.05, to: 450 },
+    ]);
+  },
+  /** Dovana įteikta: linksma melodija. */
+  gift(): void {
+    play([659, 659, 659, 659, 659, 659, 659, 784, 523, 587, 659].map((f, i) => ({ freq: f, at: [0, 0.15, 0.3, 0.5, 0.65, 0.8, 1.0, 1.15, 1.3, 1.45, 1.6][i], dur: 0.14, type: 'triangle' as const, vol: 0.08 })));
+  },
 };

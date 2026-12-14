@@ -69,6 +69,8 @@ import { FogZone } from './zones/FogZone';
 import { BatCave } from './zones/BatCave';
 import { IceForest } from './zones/IceForest';
 import { SnowmanGuard } from './zones/SnowmanGuard';
+import { Candies } from './zones/Candies';
+import { PenguinColony } from './zones/PenguinColony';
 
 const RUN_SPEED = 260;
 const JUMP_SPEED = 620;
@@ -93,6 +95,8 @@ export class GameScene extends Phaser.Scene {
   invulnerableUntil = 0;
   /** Iki kada veikėja nevaldoma (atstumta, atsakinėja į mįslę). */
   controlLockUntil = 0;
+  /** Surinkti taškai (saldainiai). Dalį jų tenka atiduoti pingvinams. */
+  points = 0;
   /** Kiek kartų Grinčo burtai grąžino veikėją į pradžią. */
   teleports = 0;
   /** 9–13 trukdžių zonos (kiekviena savo faile). */
@@ -213,7 +217,7 @@ export class GameScene extends Phaser.Scene {
     this.createShards();
     this.createBlizzard();
     this.createGrinch();
-    this.features.push(new FogZone(this), new BatCave(this), new IceForest(this), new SnowmanGuard(this));
+    this.features.push(new FogZone(this), new BatCave(this), new IceForest(this), new SnowmanGuard(this), new PenguinColony(this));
     this.createDarkness();
 
     this.cameras.main.startFollow(this.player, true, 0.1, 0.1);
@@ -237,6 +241,7 @@ export class GameScene extends Phaser.Scene {
     this.keys = this.input.keyboard!.addKeys('A,D,W,SPACE') as typeof this.keys;
 
     this.createKeyHud();
+    this.features.push(new Candies(this));
     this.createNotePanel();
     this.addSnowfall(width);
   }
@@ -1056,7 +1061,7 @@ export class GameScene extends Phaser.Scene {
     this.statusText.setColor('#ffd75e').setText('★ Žvaigždės šukė surinkta! (1 / 12)');
     const found = notesFound(this.shards);
     const banner = this.add
-      .text(this.scale.width / 2, this.scale.height / 2 - 40, `★ Tikra žvaigždės šukė!  1 / 12\nGrinčo raštelių rasta: ${found} / ${this.shards.length - 1}`, {
+      .text(this.scale.width / 2, this.scale.height / 2 - 40, `★ Tikra žvaigždės šukė!  1 / 12\nGrinčo raštelių rasta: ${found} / ${this.shards.length - 1}\n🍬 Taškai: ${this.points}`, {
         fontFamily: 'sans-serif',
         fontSize: '30px',
         color: '#ffd75e',

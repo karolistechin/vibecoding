@@ -7,6 +7,7 @@ import type { BlizzardConfig } from '../mechanics/blizzard';
 import type { FogConfig } from '../mechanics/greenFog';
 import type { BatCaveConfig } from '../mechanics/bats';
 import type { ForestConfig } from '../mechanics/iceSpell';
+import type { PenguinConfig } from '../mechanics/penguins';
 
 /**
  * Lygio duomenys atskirai nuo kodo, kad Grinčo išdaigas būtų
@@ -42,6 +43,10 @@ export interface LevelData {
   forest: ForestConfig;
   /** 12 trukdis: sniego senis sargas su mįsle (jo vidurio x). */
   snowmanX: number;
+  /** 13 trukdis: piktų pingvinų teritorija. */
+  penguins: PenguinConfig;
+  /** Saldainiai (po 10 taškų). Taškų reikia dovanai pingvinams. */
+  candies: Point[];
   /** 7 trukdis: šukių vietos. Viena (atsitiktinė) tikra, kitos Grinčo netikros. */
   shardSlots: Point[];
   /** 7 trukdis: Grinčo rašteliai, pasirodantys prie netikrų šukių. */
@@ -49,7 +54,7 @@ export interface LevelData {
 }
 
 /** Kur prasideda lygio pabaiga su šukėmis (už visų trukdžių ruožų). */
-const END = 8400;
+const END = 9100;
 
 export const level1: LevelData = {
   name: '1. Slidus krantas',
@@ -133,6 +138,17 @@ export const level1: LevelData = {
   forest: { from: 6860, to: 7760, firs: [7000, 7330, 7660] },
   // 12 trukdis: už miško kelią užtveria sniego senis su mįsle.
   snowmanX: 8160,
+  // 13 trukdis: už sniego senio pikti pingvinai, kuriuos Kalėdų Senelis pamiršo.
+  penguins: { from: 8320, to: 9000, penguins: [8650, 8800, 8950] },
+  // Saldainiai išmėtyti po visą lygį (ne ant ežero ir ne rūke).
+  candies: [
+    { x: 200, y: 450 }, { x: 430, y: 450 }, { x: 650, y: 450 }, { x: 790, y: 350 }, { x: 1040, y: 270 },
+    { x: 1150, y: 450 }, { x: 1600, y: 450 }, { x: 1750, y: 330 }, { x: 2050, y: 450 }, { x: 2360, y: 450 },
+    { x: 3400, y: 450 }, { x: 3700, y: 450 }, { x: 3950, y: 450 }, { x: 4200, y: 450 }, { x: 4450, y: 450 },
+    { x: 4800, y: 450 }, { x: 5100, y: 450 }, { x: 5340, y: 450 }, { x: 5600, y: 450 }, { x: 5900, y: 450 },
+    { x: 6110, y: 450 }, { x: 6370, y: 450 }, { x: 6600, y: 450 }, { x: 6820, y: 450 }, { x: 7165, y: 450 },
+    { x: 7495, y: 450 }, { x: 7900, y: 450 }, { x: 8060, y: 450 },
+  ],
   // 7 trukdis: keturios šukės, tik viena tikra (lygio gale).
   shardSlots: [
     { x: END, y: 420 },
