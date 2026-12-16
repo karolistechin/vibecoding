@@ -289,4 +289,12 @@ export const sfx = {
     noise(0.2, 0.25, 1200);
     play([{ freq: 500, dur: 0.3, type: 'square', vol: 0.06, to: 160 }]);
   },
+  /** 15 trukdis: kiekvienos eglės lemputė turi savo natą (do, mi, sol, la, aukštasis do). */
+  firNote(i: number): void {
+    const f = [523, 659, 784, 880, 1047][i % 5];
+    play([
+      { freq: f, dur: 0.4, type: 'triangle', vol: 0.12 },
+      { freq: f * 2, dur: 0.25, type: 'sine', vol: 0.04 },
+    ]);
+  },
 };

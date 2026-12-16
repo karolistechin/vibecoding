@@ -72,6 +72,7 @@ import { SnowmanGuard } from './zones/SnowmanGuard';
 import { Candies } from './zones/Candies';
 import { PenguinColony } from './zones/PenguinColony';
 import { LaughZone } from './zones/LaughZone';
+import { LightForest } from './zones/LightForest';
 
 const RUN_SPEED = 260;
 const JUMP_SPEED = 620;
@@ -218,7 +219,7 @@ export class GameScene extends Phaser.Scene {
     this.createShards();
     this.createBlizzard();
     this.createGrinch();
-    this.features.push(new FogZone(this), new BatCave(this), new IceForest(this), new SnowmanGuard(this), new PenguinColony(this), new LaughZone(this));
+    this.features.push(new FogZone(this), new BatCave(this), new IceForest(this), new SnowmanGuard(this), new PenguinColony(this), new LaughZone(this), new LightForest(this));
     this.createDarkness();
 
     this.cameras.main.startFollow(this.player, true, 0.1, 0.1);

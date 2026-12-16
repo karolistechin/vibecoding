@@ -9,6 +9,7 @@ import type { BatCaveConfig } from '../mechanics/bats';
 import type { ForestConfig } from '../mechanics/iceSpell';
 import type { PenguinConfig } from '../mechanics/penguins';
 import type { LaughConfig } from '../mechanics/laugh';
+import type { LightForestConfig } from '../mechanics/firLights';
 
 /**
  * Lygio duomenys atskirai nuo kodo, kad Grinčo išdaigas būtų
@@ -48,6 +49,8 @@ export interface LevelData {
   penguins: PenguinConfig;
   /** 14 trukdis: ruožas prie Grinčo olos, kur krenta raidės CHA CHA CHA. */
   laugh: LaughConfig;
+  /** 15 trukdis: užburtų eglučių miškas su lempučių sekos galvosūkiu ir užrakintu keliu. */
+  lightForest: LightForestConfig;
   /** Saldainiai (po 10 taškų). Taškų reikia dovanai pingvinams. */
   candies: Point[];
   /** 7 trukdis: šukių vietos. Viena (atsitiktinė) tikra, kitos Grinčo netikros. */
@@ -57,7 +60,7 @@ export interface LevelData {
 }
 
 /** Kur prasideda lygio pabaiga su šukėmis (už visų trukdžių ruožų). */
-const END = 10300;
+const END = 11400;
 
 export const level1: LevelData = {
   name: '1. Slidus krantas',
@@ -97,7 +100,7 @@ export const level1: LevelData = {
     { x: 2130, y: 150, length: 50 },
     { x: 2190, y: 150, length: 36 },
   ],
-  checkpoints: [80, 1000, 1900, 2400, 3360, 4760, 5650, 6740, 8000, 9100],
+  checkpoints: [80, 1000, 1900, 2400, 3360, 4760, 5650, 6740, 8000, 9100, 10260],
   // Grinčas stovi ant uolų sniego kepurių (y = uolos viršus - 6).
   grinchPerches: [
     { x: 600, y: 84 },
@@ -145,6 +148,8 @@ export const level1: LevelData = {
   penguins: { from: 8320, to: 9000, penguins: [8650, 8800, 8950] },
   // 14 trukdis: už pingvinų Grinčo ola. Grinčas kvatoja, ir iš dangaus krenta raidės.
   laugh: { from: 9200, to: 10100, caveX: 10120 },
+  // 15 trukdis: už olos Grinčas užbūrė eglutes ir užrakino kelią per mišką.
+  lightForest: { from: 10380, to: 11200, firs: [10470, 10630, 10790, 10950, 11110], barrierX: 11230 },
   // Saldainiai išmėtyti po visą lygį (ne ant ežero ir ne rūke).
   candies: [
     { x: 200, y: 450 }, { x: 430, y: 450 }, { x: 650, y: 450 }, { x: 790, y: 350 }, { x: 1040, y: 270 },
