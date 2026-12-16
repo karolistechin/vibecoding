@@ -71,6 +71,7 @@ import { IceForest } from './zones/IceForest';
 import { SnowmanGuard } from './zones/SnowmanGuard';
 import { Candies } from './zones/Candies';
 import { PenguinColony } from './zones/PenguinColony';
+import { LaughZone } from './zones/LaughZone';
 
 const RUN_SPEED = 260;
 const JUMP_SPEED = 620;
@@ -89,7 +90,7 @@ export class GameScene extends Phaser.Scene {
   private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
   private keys!: Record<'A' | 'D' | 'W' | 'SPACE', Phaser.Input.Keyboard.Key>;
   private statusText!: Phaser.GameObjects.Text;
-  private shardCollected = false;
+  shardCollected = false;
   private iciclesSprites: Phaser.GameObjects.Image[] = [];
   private messageUntil = 0;
   invulnerableUntil = 0;
@@ -217,7 +218,7 @@ export class GameScene extends Phaser.Scene {
     this.createShards();
     this.createBlizzard();
     this.createGrinch();
-    this.features.push(new FogZone(this), new BatCave(this), new IceForest(this), new SnowmanGuard(this), new PenguinColony(this));
+    this.features.push(new FogZone(this), new BatCave(this), new IceForest(this), new SnowmanGuard(this), new PenguinColony(this), new LaughZone(this));
     this.createDarkness();
 
     this.cameras.main.startFollow(this.player, true, 0.1, 0.1);

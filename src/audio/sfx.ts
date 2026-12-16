@@ -266,4 +266,27 @@ export const sfx = {
   gift(): void {
     play([659, 659, 659, 659, 659, 659, 659, 784, 523, 587, 659].map((f, i) => ({ freq: f, at: [0, 0.15, 0.3, 0.5, 0.65, 0.8, 1.0, 1.15, 1.3, 1.45, 1.6][i], dur: 0.14, type: 'triangle' as const, vol: 0.08 })));
   },
+  /** 14 trukdis: garsus Grinčo kvatojimas iš olos „CHA CHA CHA“ (aidi oloje). */
+  bigLaugh(): void {
+    for (let w = 0; w < 3; w++) {
+      const at = w * 0.32;
+      play([
+        { freq: 330 - w * 30, at, dur: 0.22, type: 'sawtooth', vol: 0.09, to: 200 - w * 20 },
+        { freq: 495 - w * 45, at, dur: 0.2, type: 'square', vol: 0.04, to: 300 - w * 30 },
+        // Aidas oloje.
+        { freq: 330 - w * 30, at: at + 0.12, dur: 0.22, type: 'sawtooth', vol: 0.03, to: 200 - w * 20 },
+      ]);
+      noise(0.06, 0.08, 1500, at);
+    }
+  },
+  /** Didelė raidė nukrenta ant žemės: duslus „bumbt“. */
+  letterThud(): void {
+    noise(0.15, 0.18, 600);
+    play([{ freq: 120, dur: 0.18, vol: 0.14, to: 60 }]);
+  },
+  /** Raidė pataikė veikėjai. */
+  letterHit(): void {
+    noise(0.2, 0.25, 1200);
+    play([{ freq: 500, dur: 0.3, type: 'square', vol: 0.06, to: 160 }]);
+  },
 };
